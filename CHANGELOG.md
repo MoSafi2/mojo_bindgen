@@ -4,44 +4,31 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased — 0.4.0]
 
-- Introduce `--check`, `--color`, `-Werror`, and separate `--help-dev`.
-  Replace `--link-mode` with `--link=direct|dynamic`, `--strict-abi` and
-  `--no-warn-abi` with `--abi=warn|strict|silent`, and `--clang-arg` with
-  arguments after `--`. Use `--header`, `--scope`, `--allow` and `--block`
-  in place of `--public-header`, `--header-scope`, `--allowlist` and
-  `--blocklist`.
+- Ship the CLI and importable library as a Linux x86-64-v3 Conda package
+  for Mojo 1.3.0 with a checksum-pinned Pixi manifest. The Python generator,
+  pip distribution, Python API and Typer completion commands are retired.
+- Add header and symbol selection with transitive dependencies, `--check`,
+  ABI diagnostics, JSON reports, `--color`, `-Werror` and `--help-dev`.
+- Preserve C prototypes, parameter decay, element qualifiers and preprocessor
+  argument order. Escape Mojo keywords and isolate target header searches.
+- Preserve unsupported extended floats as aligned storage, fix padding and
+  alignment checks, and handle incomplete union pointers. Unsupported
+  signatures produce diagnostics instead of unsafe calls.
+- Add direct calls for eligible fixed-array returns and four-byte
+  `int`/`float` unions. Support C default promotions in variadic arguments.
+- Move the library and CLI into `src/`, test suites into `tests/` and
+  the recipe into `packaging/conda/`. Run Mojo tests at O0 and O3.
 
-- Preserve C prototype information. Unprototyped calls become stubs and
-  callbacks become opaque. Escape Mojo 1.3 keywords in generated names.
-- Preserve CLI preprocessor ordering and isolate explicit target and sysroot
-  searches from host include paths.
+### CLI migration
 
-- Probe source floating formats and validate target value, storage and call
-  capabilities independently. Preserve extended floats and containing records as
-  aligned opaque storage; diagnose unsafe callable interfaces instead of narrowing
-  values. Honor compatible `-mlong-double-64` targets.
-- Normalize padding into concrete emitted fields before reflection, fixing
-  `large_alignment` offsets. Include system `max_align_t` in full layout checks.
-- Preserve const array element qualifiers and apply C parameter decay explicitly.
-  Extend C-backed runtime coverage for opaque storage, complex values and arrays.
-
-- Emit Mojo 1.3-compatible direct C declarations for eligible fixed-array record
-  returns, retaining conservative layout checks and dynamic-loading restrictions.
-- Derive IR payload equality, share analysis facts and avoid retaining diagnostic
-  snapshots during production generation. Verify finalized MojoIR before emission.
-
-- Ship the native Mojo CLI and library as a Linux x86-64-v3 Conda package
-  with a checksum-pinned Pixi manifest. Remove the Python generator, CLI wrapper,
-  PyPI packaging, completion commands and Python development tools.
-- Run the Mojo TestSuite checks at O0 and O3 using Bash and Pixi. Keep the
-  frozen acceptance cases, C fixtures and isolated Mojo 1.3.0 compiler tests.
-
-- Add direct native header parsing and the public Mojo CLI,
-  using the checksum-pinned shimless GitHub `libclang_mojo` 0.3.0 package.
-- Preserve recursive IR and exact source parity; add native frontend, CLI, target,
-  ownership and example/runtime comparisons and installed Conda checks.
-- Diagnose unsupported non-default calling conventions in both implementations
-  instead of emitting calls with the wrong ABI.
+| Earlier spelling | 0.4 spelling |
+| --- | --- |
+| `--link-mode external-call` | `--link direct` |
+| `--link-mode owned-dl-handle` | `--link dynamic` |
+| `--strict-abi` / `--no-warn-abi` | `--abi strict` / `--abi silent` |
+| `--public-header` / `--header-scope` | `--header` / `--scope` |
+| `--allowlist` / `--blocklist` | `--allow` / `--block` |
+| Repeated `--clang-arg` | Put all raw Clang arguments after `--` |
 
 ## [0.3.5] - 2026-08-26
 
