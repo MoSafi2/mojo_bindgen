@@ -13,7 +13,7 @@ echo 'header,run,elapsed_ms,peak_kib,bytes,precompile_ms'
 for header in "$include"/{sqlite3.h,cairo/cairo.h,png.h,zlib.h} tests/stress/fixtures/*/input.h; do
     for ((i=1; i<=${2:-3}; ++i)); do
         start=$(date +%s%N)
-        "$binary" "$header" -I "$include" --diagnostics silent -o "$out/bindings.mojo" &
+        "$binary" "$header" -I "$include" --no-doc-comments --diagnostics silent -o "$out/bindings.mojo" &
         pid=$!
         peak=0
         while [[ -r /proc/$pid/status ]]; do
