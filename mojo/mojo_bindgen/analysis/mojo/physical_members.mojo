@@ -1,19 +1,20 @@
 """Expand logical padding while retaining its identity for ABI validation."""
+from std.collections import Set
 from ...ir import *
 
 
 def physical_members(decl: StructDecl) raises -> List[StructMember]:
-    var names = Dict[String, Bool]()
+    var names = Set[String]()
     for m in decl.members:
         match m:
             case .stored_member(v):
-                names[v.name] = True
+                names.add(v.name.copy())
             case .opaque_storage_member(v):
-                names[v.name] = True
+                names.add(v.name.copy())
             case .padding_member(v):
-                names[v.name] = True
+                names.add(v.name.copy())
             case .bitfield_group_member(v):
-                names[v.storage_name] = True
+                names.add(v.storage_name.copy())
     var out = List[StructMember]()
     for m in decl.members:
         if case .padding_member(v) = m:
@@ -39,7 +40,7 @@ def physical_members(decl: StructDecl) raises -> List[StructMember]:
                 while name in names and name != v.name:
                     name = base + "_" + String(suffix)
                     suffix += 1
-                names[name] = True
+                names.add(name.copy())
                 out.append(
                     StructMember.padding_member(
                         PaddingMember(name, chunks[i][1], chunks[i][0], chunks[i][1])

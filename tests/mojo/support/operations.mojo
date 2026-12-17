@@ -44,12 +44,6 @@ def _options(req: JSON) raises -> MojoEmitOptions:
         options.strict_abi = req.get("strict_abi").ptr()[].bool_value()
     if req.has("warn_abi"):
         options.warn_abi = req.get("warn_abi").ptr()[].bool_value()
-    if req.has("ffi_origin"):
-        var origin = req.get("ffi_origin").ptr()[].text()
-        if origin == "any":
-            options.ffi_origin = PointerOrigin.ANY
-        elif origin != "external":
-            raise Error("unknown ffi_origin: " + origin)
     return options^
 
 

@@ -674,6 +674,7 @@ struct CFunctionPtr(Copyable, Equatable, Movable):
     var params: List[CParam]
     var param_names: Optional[List[String]]
     var is_variadic: Bool
+    var has_prototype: Bool
     var calling_convention: Optional[String]
     var is_noreturn: Bool
     var size_bytes: Int
@@ -689,11 +690,13 @@ struct CFunctionPtr(Copyable, Equatable, Movable):
         var is_noreturn: Bool = False,
         var size_bytes: Int = 0,
         var align_bytes: Optional[Int] = {},
+        has_prototype: Bool = True,
     ):
         self.ret = ret^
         self.params = params^
         self.param_names = param_names^
         self.is_variadic = is_variadic
+        self.has_prototype = has_prototype
         self.calling_convention = calling_convention^
         self.is_noreturn = is_noreturn
         self.size_bytes = size_bytes
@@ -1223,6 +1226,7 @@ struct Function(Copyable, Equatable, Movable):
     var ret: ArcPointer[CType]
     var params: List[CParam]
     var is_variadic: Bool
+    var has_prototype: Bool
     var decl_id: String
     var calling_convention: Optional[String]
     var attrs: FunctionAttrs
@@ -1239,12 +1243,14 @@ struct Function(Copyable, Equatable, Movable):
         var calling_convention: Optional[String] = {},
         var attrs: FunctionAttrs = FunctionAttrs(),
         var doc: Optional[DocComment] = {},
+        has_prototype: Bool = True,
     ):
         self.name = name^
         self.link_name = link_name^
         self.ret = ret^
         self.params = params^
         self.is_variadic = is_variadic
+        self.has_prototype = has_prototype
         self.decl_id = decl_id^
         self.calling_convention = calling_convention^
         self.attrs = attrs^
@@ -1396,6 +1402,15 @@ struct Unit(Copyable, Equatable, Movable):
         self.target_abi = target_abi^
         self.decls = decls^
         self.diagnostics = diagnostics^
+
+    def empty_like(self) -> Self:
+        return Self(
+            self.source_header.copy(),
+            self.library.copy(),
+            self.link_name.copy(),
+            self.target_abi.copy(),
+            diagnostics=self.diagnostics.copy(),
+        )
 
 
 struct PrimitiveDType(Copyable, Equatable, Movable):

@@ -1,4 +1,5 @@
 """Print finalized target IR without consulting source declarations."""
+from std.collections import Set
 from std.memory import ArcPointer
 from ..ir import *
 from ..analysis.mojo.validate_finalized import validate_finalized_mojo_module
@@ -204,7 +205,7 @@ def _signature(v: MojoFunctionPtr) raises -> String:
     if v.thin:
         parts.append("thin")
     if v.abi:
-        parts.append('abi("' + v.abi + '")')
+        parts.append("abi(.c)" if v.abi == "C" else 'abi("' + v.abi + '")')
     if v.raises_error:
         parts.append("raises")
     var ret = render_type(v.ret.ptr()[])
@@ -267,6 +268,19 @@ struct MojoIRPrinter(Copyable, Movable):
             return
         if as_string:
             b.add('"""')
+            # Preserve the source text below a valid Mojo summary if C docs are fragments.
+            var summary = strip_whitespace(lines[0])
+            if summary and (
+                97 <= summary.as_bytes()[0] <= 122
+                or not (
+                    summary.endswith(".")
+                    or summary.endswith("?")
+                    or summary.endswith("!")
+                    or summary.endswith("`")
+                )
+            ):
+                b.add("C API.")
+                b.add("")
         for line in lines:
             if as_string:
                 b.add(line.replace("\\", "\\\\").replace('"""', '\\"\\"\\"'))
@@ -353,6 +367,10 @@ struct MojoIRPrinter(Copyable, Movable):
                 + " = "
                 + render_const_expr(decl.const_value.value().ptr()[])
             )
+        elif decl.kind == AliasKind.UNION_LAYOUT:
+            # An incomplete union still needs a nominal pointee. It has no C value layout.
+            b.add("struct " + decl.name + ":")
+            b.add("    pass")
         elif decl.kind == AliasKind.MACRO_VALUE and comments:
             for line in comments:
                 b.add(line)
@@ -431,7 +449,7 @@ struct MojoIRPrinter(Copyable, Movable):
         if decl.kind == FunctionKind.EXTERN_DECLARATION:
             _diagnostics(b, decl.diagnostics)
             b.add('@extern("' + escaped + '")')
-            b.add("def " + decl.name + "(" + params_text + ') abi("C") -> ' + ret + ":")
+            b.add("def " + decl.name + "(" + params_text + ") abi(.c) -> " + ret + ":")
             b.indent()
             self._doc(b, decl.doc, True)
             b.add("...")
@@ -477,7 +495,7 @@ struct MojoIRPrinter(Copyable, Movable):
         var signature_ret = String("None") if ret == "NoneType" else ret
         var args = ", ".join(names)
         if decl.call_target.link_mode == LinkMode.EXTERNAL_CALL:
-            b.add("def " + decl.name + "(" + params_text + ') abi("C") -> ' + signature_ret + ":")
+            b.add("def " + decl.name + "(" + params_text + ") abi(.c) -> " + signature_ret + ":")
             b.indent()
             self._doc(b, decl.doc, True)
             var inner = List[String]()
@@ -612,7 +630,7 @@ struct MojoIRPrinter(Copyable, Movable):
         ):
             b.add("pass")
         else:
-            var bitnames = Dict[String, Bool]()
+            var bitnames = Set[String]()
             var storage = List[Tuple[String, String]]()
             for member in decl.members:
                 match member:
@@ -628,7 +646,7 @@ struct MojoIRPrinter(Copyable, Movable):
                         b.add("var " + v.storage_name + ": " + t)
                         storage.append((v.storage_name.copy(), t^))
                         for f in v.fields:
-                            bitnames[f.name] = True
+                            bitnames.add(f.name.copy())
             for member in decl.comptime_members:
                 if member.type_value:
                     b.add(

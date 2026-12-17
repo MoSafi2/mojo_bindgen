@@ -1,3 +1,4 @@
+from std.collections import Set
 from ..facts.parameter_types import parameter_type
 from ..calling_convention import require_c_calling_convention
 from std.memory import ArcPointer
@@ -13,7 +14,7 @@ from .const_value_mapping import typed_const_value
 from .struct_mapping import StructMappingContext, map_struct
 from .union_mapping import MapUnionPass
 from .alias_mapping import map_typedef_alias
-from .macro_mapping import MacroMapper, has_null
+from .macro_mapping import MacroMapper
 from .mapping_support import stub_note
 
 
@@ -28,13 +29,13 @@ struct MappingSession(Copyable, Movable):
 
 struct UnitDeclMapper(Movable):
     var session: MappingSession
-    var emitted_const_names: Dict[String, Bool]
+    var emitted_const_names: Set[String]
     var c_abi: CABIQueries
 
     def __init__(out self, var session: MappingSession):
         self.c_abi = CABIQueries(session.struct_context.facts.copy())
         self.session = session^
-        self.emitted_const_names = Dict[String, Bool]()
+        self.emitted_const_names = Set[String]()
 
     def map_decl(mut self, decl: Decl) raises -> List[MojoDecl]:
         var out = List[MojoDecl]()
@@ -100,11 +101,11 @@ struct UnitDeclMapper(Movable):
                             )
                         )
                     )
-                self.emitted_const_names[name] = True
+                self.emitted_const_names.add(name.copy())
                 for member in v.enumerants:
-                    self.emitted_const_names[mojo_ident(member.name)] = True
+                    self.emitted_const_names.add(mojo_ident(member.name))
                 for alias in v.alias_names:
-                    self.emitted_const_names[mojo_ident(alias)] = True
+                    self.emitted_const_names.add(mojo_ident(alias))
             case .function(v):
                 out.append(MojoDecl.function_decl(self._function(v)))
             case .global_var(v):
@@ -161,16 +162,16 @@ struct UnitDeclMapper(Movable):
 
     def _constant(mut self, v: Const) raises -> AliasDecl:
         var name = mojo_ident(v.name)
-        try:
-            if has_null(v.expr[]):
-                raise Error("null constant")
+        if self.session.type_mapper.value_supported(
+            v.type[]
+        ) and self.session.const_expr_mapper.supported(v.expr[]):
             var value = self.session.const_expr_mapper.run(v.expr[])
             var typed = typed_const_value(value, v.type[], self.session.type_mapper)
-            self.emitted_const_names[name] = True
+            self.emitted_const_names.add(name.copy())
             return AliasDecl(
                 name, AliasKind.CONST_VALUE, const_value=ArcPointer(typed^), doc=v.doc.copy()
             )
-        except:
+        else:
             var notes = List[MappingNote]()
             notes.append(
                 stub_note("constant expression could not be mapped; placeholder alias emitted")
@@ -194,17 +195,17 @@ struct UnitDeclMapper(Movable):
         elif (
             not v.is_variadic
             and self.session.options.linking == LinkMode.EXTERNAL_CALL
-            and self.c_abi.memory_return_eligible(v)
+            and self.c_abi.needs_extern(v)
         ):
             kind = FunctionKind.EXTERN_DECLARATION
         if kind == FunctionKind.WRAPPER or kind == FunctionKind.EXTERN_DECLARATION:
-            var reason = self.c_abi.signature_reason(v)
+            var reason = self.c_abi.signature_reason(v, kind == FunctionKind.EXTERN_DECLARATION)
             if reason:
                 kind = FunctionKind.ABI_STUB
                 notes.append(stub_note(reason.value() + "; callable binding omitted"))
         var params = List[MojoParam]()
         for i in range(len(v.params)):
-            var p = v.params[i].copy()
+            ref p = v.params[i]
             var fallback = String("a" + String(i))
             var name = mojo_ident(p.name, fallback) if p.name.byte_length() else fallback.copy()
             params.append(

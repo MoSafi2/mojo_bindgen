@@ -15,6 +15,12 @@ def _fields(value: JSON, kind: String, allowed: String) raises -> ArcPointer[JSO
     return fields^
 
 
+def _bool_field(fields: JSON, key: String, default: Bool = False) raises -> Bool:
+    if fields.has(key):
+        return fields.get(key)[].bool_value()
+    return default
+
+
 def _decode_intkind(value: JSON) raises -> IntKind:
     var text = value.text()
     match text:
@@ -456,6 +462,22 @@ def _decode_macrodeclkind(value: JSON) raises -> MacroDeclKind:
             raise Error("invalid MacroDeclKind: " + text)
 
 
+def _decode_list[
+    T: Copyable & Deinitable, decode: def(JSON) raises thin -> T
+](value: JSON) raises -> List[T]:
+    var result = List[T]()
+    for child in value.items():
+        result.append(decode(child[]))
+    return result^
+
+
+def _encode_list[T: Copyable, encode: def(T) thin -> JSON](value: List[T]) -> JSON:
+    var result = List[ArcPointer[JSON]](capacity=len(value))
+    for child in value:
+        result.append(ArcPointer(encode(child)))
+    return JSON.array(result^)
+
+
 def _decode_list_arcpointer_cconstexpr(value: JSON) raises -> List[ArcPointer[CConstExpr]]:
     var result = List[ArcPointer[CConstExpr]]()
     for child in value.items():
@@ -484,202 +506,6 @@ def _encode_list_arcpointer_mojoconstexpr(value: List[ArcPointer[MojoConstExpr]]
     return JSON.array(result^)
 
 
-def _decode_list_bitfieldfield(value: JSON) raises -> List[BitfieldField]:
-    var result = List[BitfieldField]()
-    for child in value.items():
-        result.append(_decode_bitfieldfield(child.ptr()[]))
-    return result^
-
-
-def _encode_list_bitfieldfield(value: List[BitfieldField]) -> JSON:
-    var result = List[ArcPointer[JSON]]()
-    for child in value:
-        result.append(ArcPointer(_encode_bitfieldfield(child)))
-    return JSON.array(result^)
-
-
-def _decode_list_cparam(value: JSON) raises -> List[CParam]:
-    var result = List[CParam]()
-    for child in value.items():
-        result.append(_decode_cparam(child.ptr()[]))
-    return result^
-
-
-def _encode_list_cparam(value: List[CParam]) -> JSON:
-    var result = List[ArcPointer[JSON]]()
-    for child in value:
-        result.append(ArcPointer(_encode_cparam(child)))
-    return JSON.array(result^)
-
-
-def _decode_list_comptimemember(value: JSON) raises -> List[ComptimeMember]:
-    var result = List[ComptimeMember]()
-    for child in value.items():
-        result.append(_decode_comptimemember(child.ptr()[]))
-    return result^
-
-
-def _encode_list_comptimemember(value: List[ComptimeMember]) -> JSON:
-    var result = List[ArcPointer[JSON]]()
-    for child in value:
-        result.append(ArcPointer(_encode_comptimemember(child)))
-    return JSON.array(result^)
-
-
-def _decode_list_decl(value: JSON) raises -> List[Decl]:
-    var result = List[Decl]()
-    for child in value.items():
-        result.append(decode_decl(child.ptr()[]))
-    return result^
-
-
-def _encode_list_decl(value: List[Decl]) -> JSON:
-    var result = List[ArcPointer[JSON]]()
-    for child in value:
-        result.append(ArcPointer(encode_decl(child)))
-    return JSON.array(result^)
-
-
-def _decode_list_enumerant(value: JSON) raises -> List[Enumerant]:
-    var result = List[Enumerant]()
-    for child in value.items():
-        result.append(_decode_enumerant(child.ptr()[]))
-    return result^
-
-
-def _encode_list_enumerant(value: List[Enumerant]) -> JSON:
-    var result = List[ArcPointer[JSON]]()
-    for child in value:
-        result.append(ArcPointer(_encode_enumerant(child)))
-    return JSON.array(result^)
-
-
-def _decode_list_field(value: JSON) raises -> List[Field]:
-    var result = List[Field]()
-    for child in value.items():
-        result.append(_decode_field(child.ptr()[]))
-    return result^
-
-
-def _encode_list_field(value: List[Field]) -> JSON:
-    var result = List[ArcPointer[JSON]]()
-    for child in value:
-        result.append(ArcPointer(_encode_field(child)))
-    return JSON.array(result^)
-
-
-def _decode_list_irdiagnostic(value: JSON) raises -> List[IRDiagnostic]:
-    var result = List[IRDiagnostic]()
-    for child in value.items():
-        result.append(_decode_irdiagnostic(child.ptr()[]))
-    return result^
-
-
-def _encode_list_irdiagnostic(value: List[IRDiagnostic]) -> JSON:
-    var result = List[ArcPointer[JSON]]()
-    for child in value:
-        result.append(ArcPointer(_encode_irdiagnostic(child)))
-    return JSON.array(result^)
-
-
-def _decode_list_initializerparam(value: JSON) raises -> List[InitializerParam]:
-    var result = List[InitializerParam]()
-    for child in value.items():
-        result.append(_decode_initializerparam(child.ptr()[]))
-    return result^
-
-
-def _encode_list_initializerparam(value: List[InitializerParam]) -> JSON:
-    var result = List[ArcPointer[JSON]]()
-    for child in value:
-        result.append(ArcPointer(_encode_initializerparam(child)))
-    return JSON.array(result^)
-
-
-def _decode_list_initializer(value: JSON) raises -> List[Initializer]:
-    var result = List[Initializer]()
-    for child in value.items():
-        result.append(_decode_initializer(child.ptr()[]))
-    return result^
-
-
-def _encode_list_initializer(value: List[Initializer]) -> JSON:
-    var result = List[ArcPointer[JSON]]()
-    for child in value:
-        result.append(ArcPointer(_encode_initializer(child)))
-    return JSON.array(result^)
-
-
-def _decode_list_mappingnote(value: JSON) raises -> List[MappingNote]:
-    var result = List[MappingNote]()
-    for child in value.items():
-        result.append(_decode_mappingnote(child.ptr()[]))
-    return result^
-
-
-def _encode_list_mappingnote(value: List[MappingNote]) -> JSON:
-    var result = List[ArcPointer[JSON]]()
-    for child in value:
-        result.append(ArcPointer(_encode_mappingnote(child)))
-    return JSON.array(result^)
-
-
-def _decode_list_moduleimport(value: JSON) raises -> List[ModuleImport]:
-    var result = List[ModuleImport]()
-    for child in value.items():
-        result.append(_decode_moduleimport(child.ptr()[]))
-    return result^
-
-
-def _encode_list_moduleimport(value: List[ModuleImport]) -> JSON:
-    var result = List[ArcPointer[JSON]]()
-    for child in value:
-        result.append(ArcPointer(_encode_moduleimport(child)))
-    return JSON.array(result^)
-
-
-def _decode_list_mojodecl(value: JSON) raises -> List[MojoDecl]:
-    var result = List[MojoDecl]()
-    for child in value.items():
-        result.append(decode_mojo_decl(child.ptr()[]))
-    return result^
-
-
-def _encode_list_mojodecl(value: List[MojoDecl]) -> JSON:
-    var result = List[ArcPointer[JSON]]()
-    for child in value:
-        result.append(ArcPointer(encode_mojo_decl(child)))
-    return JSON.array(result^)
-
-
-def _decode_list_mojoparam(value: JSON) raises -> List[MojoParam]:
-    var result = List[MojoParam]()
-    for child in value.items():
-        result.append(_decode_mojoparam(child.ptr()[]))
-    return result^
-
-
-def _encode_list_mojoparam(value: List[MojoParam]) -> JSON:
-    var result = List[ArcPointer[JSON]]()
-    for child in value:
-        result.append(ArcPointer(_encode_mojoparam(child)))
-    return JSON.array(result^)
-
-
-def _decode_list_parametricarg(value: JSON) raises -> List[ParametricArg]:
-    var result = List[ParametricArg]()
-    for child in value.items():
-        result.append(decode_parametric_arg(child.ptr()[]))
-    return result^
-
-
-def _encode_list_parametricarg(value: List[ParametricArg]) -> JSON:
-    var result = List[ArcPointer[JSON]]()
-    for child in value:
-        result.append(ArcPointer(encode_parametric_arg(child)))
-    return JSON.array(result^)
-
-
 def _decode_list_string(value: JSON) raises -> List[String]:
     var result = List[String]()
     for child in value.items():
@@ -694,20 +520,6 @@ def _encode_list_string(value: List[String]) -> JSON:
     return JSON.array(result^)
 
 
-def _decode_list_structmember(value: JSON) raises -> List[StructMember]:
-    var result = List[StructMember]()
-    for child in value.items():
-        result.append(decode_struct_member(child.ptr()[]))
-    return result^
-
-
-def _encode_list_structmember(value: List[StructMember]) -> JSON:
-    var result = List[ArcPointer[JSON]]()
-    for child in value:
-        result.append(ArcPointer(encode_struct_member(child)))
-    return JSON.array(result^)
-
-
 def _decode_list_structtraits(value: JSON) raises -> List[StructTraits]:
     var result = List[StructTraits]()
     for child in value.items():
@@ -719,20 +531,6 @@ def _encode_list_structtraits(value: List[StructTraits]) -> JSON:
     var result = List[ArcPointer[JSON]]()
     for child in value:
         result.append(ArcPointer(JSON.string(child.value())))
-    return JSON.array(result^)
-
-
-def _decode_list_supportdecl(value: JSON) raises -> List[SupportDecl]:
-    var result = List[SupportDecl]()
-    for child in value.items():
-        result.append(_decode_supportdecl(child.ptr()[]))
-    return result^
-
-
-def _encode_list_supportdecl(value: List[SupportDecl]) -> JSON:
-    var result = List[ArcPointer[JSON]]()
-    for child in value:
-        result.append(ArcPointer(_encode_supportdecl(child)))
     return JSON.array(result^)
 
 
@@ -882,15 +680,9 @@ def _encode_doccomment(value: DocComment) -> JSON:
 
 def _decode_qualifiers(value: JSON) raises -> Qualifiers:
     var fields = _fields(value, "Qualifiers", "|is_const|is_volatile|is_restrict|")
-    var v_is_const: Bool = False
-    if fields.ptr()[].has("is_const"):
-        v_is_const = fields.ptr()[].get("is_const").ptr()[].bool_value()
-    var v_is_volatile: Bool = False
-    if fields.ptr()[].has("is_volatile"):
-        v_is_volatile = fields.ptr()[].get("is_volatile").ptr()[].bool_value()
-    var v_is_restrict: Bool = False
-    if fields.ptr()[].has("is_restrict"):
-        v_is_restrict = fields.ptr()[].get("is_restrict").ptr()[].bool_value()
+    var v_is_const = _bool_field(fields[], "is_const", False)
+    var v_is_volatile = _bool_field(fields[], "is_volatile", False)
+    var v_is_restrict = _bool_field(fields[], "is_restrict", False)
     return Qualifiers(v_is_const, v_is_volatile, v_is_restrict)
 
 
@@ -1017,9 +809,7 @@ def _decode_mojopointer(value: JSON) raises -> MojoPointer:
     var v_origin: PointerOrigin = PointerOrigin.EXTERNAL
     if fields.ptr()[].has("origin"):
         v_origin = _decode_pointerorigin(fields.ptr()[].get("origin").ptr()[])
-    var v_nullable: Bool = False
-    if fields.ptr()[].has("nullable"):
-        v_nullable = fields.ptr()[].get("nullable").ptr()[].bool_value()
+    var v_nullable = _bool_field(fields[], "nullable", False)
     return MojoPointer(v_pointee^, v_mutability, v_origin, v_nullable)
 
 
@@ -1090,24 +880,20 @@ def _decode_cfunctionptr(value: JSON) raises -> CFunctionPtr:
     var fields = _fields(
         value,
         "CFunctionPtr",
-        "|ret|params|param_names|is_variadic|calling_convention|is_noreturn|size_bytes|align_bytes|",
+        "|ret|params|param_names|is_variadic|has_prototype|calling_convention|is_noreturn|size_bytes|align_bytes|",
     )
     var v_ret = ArcPointer(decode_c_type(fields.ptr()[].get("ret").ptr()[]))
-    var v_params = _decode_list_cparam(fields.ptr()[].get("params").ptr()[])
+    var v_params = _decode_list[CParam, _decode_cparam](fields.ptr()[].get("params").ptr()[])
     var v_param_names: Optional[List[String]] = {}
     if fields.ptr()[].has("param_names"):
         v_param_names = _decode_optional_list_string(fields.ptr()[].get("param_names").ptr()[])
-    var v_is_variadic: Bool = False
-    if fields.ptr()[].has("is_variadic"):
-        v_is_variadic = fields.ptr()[].get("is_variadic").ptr()[].bool_value()
+    var v_is_variadic = _bool_field(fields[], "is_variadic", False)
     var v_calling_convention: Optional[String] = {}
     if fields.ptr()[].has("calling_convention"):
         v_calling_convention = _decode_optional_string(
             fields.ptr()[].get("calling_convention").ptr()[]
         )
-    var v_is_noreturn: Bool = False
-    if fields.ptr()[].has("is_noreturn"):
-        v_is_noreturn = fields.ptr()[].get("is_noreturn").ptr()[].bool_value()
+    var v_is_noreturn = _bool_field(fields[], "is_noreturn", False)
     var v_size_bytes: Int = 0
     if fields.ptr()[].has("size_bytes"):
         v_size_bytes = fields.ptr()[].get("size_bytes").ptr()[].int_value()
@@ -1123,15 +909,18 @@ def _decode_cfunctionptr(value: JSON) raises -> CFunctionPtr:
         v_is_noreturn,
         v_size_bytes,
         v_align_bytes^,
+        has_prototype=_bool_field(fields[], "has_prototype", True),
     )
 
 
 def _encode_cfunctionptr(value: CFunctionPtr) -> JSON:
     var fields = Dict[String, ArcPointer[JSON]]()
     fields["ret"] = ArcPointer(encode_c_type(value.ret.ptr()[]))
-    fields["params"] = ArcPointer(_encode_list_cparam(value.params))
+    fields["params"] = ArcPointer(_encode_list[CParam, _encode_cparam](value.params))
     fields["param_names"] = ArcPointer(_encode_optional_list_string(value.param_names))
     fields["is_variadic"] = ArcPointer(JSON.boolean(value.is_variadic))
+    if not value.has_prototype:
+        fields["has_prototype"] = ArcPointer(JSON.boolean(False))
     fields["calling_convention"] = ArcPointer(_encode_optional_string(value.calling_convention))
     fields["is_noreturn"] = ArcPointer(JSON.boolean(value.is_noreturn))
     fields["size_bytes"] = ArcPointer(JSON.integer(value.size_bytes))
@@ -1142,23 +931,19 @@ def _encode_cfunctionptr(value: CFunctionPtr) -> JSON:
 def _decode_mojofunctionptr(value: JSON) raises -> MojoFunctionPtr:
     var fields = _fields(value, "MojoFunctionPtr", "|ret|params|abi|thin|raises|")
     var v_ret = ArcPointer(decode_mojo_type(fields.ptr()[].get("ret").ptr()[]))
-    var v_params = _decode_list_mojoparam(fields.ptr()[].get("params").ptr()[])
+    var v_params = _decode_list[MojoParam, _decode_mojoparam](fields.ptr()[].get("params").ptr()[])
     var v_abi: String = "C"
     if fields.ptr()[].has("abi"):
         v_abi = fields.ptr()[].get("abi").ptr()[].text()
-    var v_thin: Bool = True
-    if fields.ptr()[].has("thin"):
-        v_thin = fields.ptr()[].get("thin").ptr()[].bool_value()
-    var v_raises: Bool = False
-    if fields.ptr()[].has("raises"):
-        v_raises = fields.ptr()[].get("raises").ptr()[].bool_value()
+    var v_thin = _bool_field(fields[], "thin", True)
+    var v_raises = _bool_field(fields[], "raises", False)
     return MojoFunctionPtr(v_ret^, v_params^, v_abi^, v_thin, v_raises)
 
 
 def _encode_mojofunctionptr(value: MojoFunctionPtr) -> JSON:
     var fields = Dict[String, ArcPointer[JSON]]()
     fields["ret"] = ArcPointer(encode_mojo_type(value.ret.ptr()[]))
-    fields["params"] = ArcPointer(_encode_list_mojoparam(value.params))
+    fields["params"] = ArcPointer(_encode_list[MojoParam, _encode_mojoparam](value.params))
     fields["abi"] = ArcPointer(JSON.string(value.abi.copy()))
     fields["thin"] = ArcPointer(JSON.boolean(value.thin))
     fields["raises"] = ArcPointer(JSON.boolean(value.raises_error))
@@ -1172,9 +957,7 @@ def _decode_functionattrs(value: JSON) raises -> FunctionAttrs:
         v_inline_disposition = _decode_inlinedisposition(
             fields.ptr()[].get("inline_disposition").ptr()[]
         )
-    var v_is_noreturn: Bool = False
-    if fields.ptr()[].has("is_noreturn"):
-        v_is_noreturn = fields.ptr()[].get("is_noreturn").ptr()[].bool_value()
+    var v_is_noreturn = _bool_field(fields[], "is_noreturn", False)
     return FunctionAttrs(v_inline_disposition, v_is_noreturn)
 
 
@@ -1192,9 +975,7 @@ def _decode_opaquerecordref(value: JSON) raises -> OpaqueRecordRef:
     var v_decl_id = fields.ptr()[].get("decl_id").ptr()[].text()
     var v_name = fields.ptr()[].get("name").ptr()[].text()
     var v_c_name = fields.ptr()[].get("c_name").ptr()[].text()
-    var v_is_union: Bool = False
-    if fields.ptr()[].has("is_union"):
-        v_is_union = fields.ptr()[].get("is_union").ptr()[].bool_value()
+    var v_is_union = _bool_field(fields[], "is_union", False)
     var v_size_bytes: Optional[Int] = {}
     if fields.ptr()[].has("size_bytes"):
         v_size_bytes = _decode_optional_int(fields.ptr()[].get("size_bytes").ptr()[])
@@ -1268,9 +1049,7 @@ def _decode_vectortype(value: JSON) raises -> VectorType:
     var v_element = ArcPointer(decode_c_type(fields.ptr()[].get("element").ptr()[]))
     var v_count = _decode_optional_int(fields.ptr()[].get("count").ptr()[])
     var v_size_bytes = fields.ptr()[].get("size_bytes").ptr()[].int_value()
-    var v_is_ext_vector: Bool = False
-    if fields.ptr()[].has("is_ext_vector"):
-        v_is_ext_vector = fields.ptr()[].get("is_ext_vector").ptr()[].bool_value()
+    var v_is_ext_vector = _bool_field(fields[], "is_ext_vector", False)
     var v_align_bytes: Optional[Int] = {}
     if fields.ptr()[].has("align_bytes"):
         v_align_bytes = _decode_optional_int(fields.ptr()[].get("align_bytes").ptr()[])
@@ -1294,18 +1073,14 @@ def _decode_structref(value: JSON) raises -> StructRef:
     var v_decl_id = fields.ptr()[].get("decl_id").ptr()[].text()
     var v_name = fields.ptr()[].get("name").ptr()[].text()
     var v_c_name = fields.ptr()[].get("c_name").ptr()[].text()
-    var v_is_union: Bool = False
-    if fields.ptr()[].has("is_union"):
-        v_is_union = fields.ptr()[].get("is_union").ptr()[].bool_value()
+    var v_is_union = _bool_field(fields[], "is_union", False)
     var v_size_bytes: Int = 0
     if fields.ptr()[].has("size_bytes"):
         v_size_bytes = fields.ptr()[].get("size_bytes").ptr()[].int_value()
     var v_align_bytes: Optional[Int] = {}
     if fields.ptr()[].has("align_bytes"):
         v_align_bytes = _decode_optional_int(fields.ptr()[].get("align_bytes").ptr()[])
-    var v_is_anonymous: Bool = False
-    if fields.ptr()[].has("is_anonymous"):
-        v_is_anonymous = fields.ptr()[].get("is_anonymous").ptr()[].bool_value()
+    var v_is_anonymous = _bool_field(fields[], "is_anonymous", False)
     return StructRef(
         v_decl_id^, v_name^, v_c_name^, v_is_union, v_size_bytes, v_align_bytes^, v_is_anonymous
     )
@@ -1370,12 +1145,8 @@ def _decode_field(value: JSON) raises -> Field:
     var v_size_bytes: Int = 0
     if fields.ptr()[].has("size_bytes"):
         v_size_bytes = fields.ptr()[].get("size_bytes").ptr()[].int_value()
-    var v_is_anonymous: Bool = False
-    if fields.ptr()[].has("is_anonymous"):
-        v_is_anonymous = fields.ptr()[].get("is_anonymous").ptr()[].bool_value()
-    var v_is_bitfield: Bool = False
-    if fields.ptr()[].has("is_bitfield"):
-        v_is_bitfield = fields.ptr()[].get("is_bitfield").ptr()[].bool_value()
+    var v_is_anonymous = _bool_field(fields[], "is_anonymous", False)
+    var v_is_bitfield = _bool_field(fields[], "is_bitfield", False)
     var v_bit_offset: Int = 0
     if fields.ptr()[].has("bit_offset"):
         v_bit_offset = fields.ptr()[].get("bit_offset").ptr()[].int_value()
@@ -1428,21 +1199,13 @@ def _decode_struct(value: JSON) raises -> Struct:
     var v_decl_id = fields.ptr()[].get("decl_id").ptr()[].text()
     var v_name = fields.ptr()[].get("name").ptr()[].text()
     var v_c_name = fields.ptr()[].get("c_name").ptr()[].text()
-    var v_fields = _decode_list_field(fields.ptr()[].get("fields").ptr()[])
+    var v_fields = _decode_list[Field, _decode_field](fields.ptr()[].get("fields").ptr()[])
     var v_size_bytes = fields.ptr()[].get("size_bytes").ptr()[].int_value()
     var v_align_bytes = fields.ptr()[].get("align_bytes").ptr()[].int_value()
-    var v_is_union: Bool = False
-    if fields.ptr()[].has("is_union"):
-        v_is_union = fields.ptr()[].get("is_union").ptr()[].bool_value()
-    var v_is_anonymous: Bool = False
-    if fields.ptr()[].has("is_anonymous"):
-        v_is_anonymous = fields.ptr()[].get("is_anonymous").ptr()[].bool_value()
-    var v_is_complete: Bool = True
-    if fields.ptr()[].has("is_complete"):
-        v_is_complete = fields.ptr()[].get("is_complete").ptr()[].bool_value()
-    var v_is_packed: Bool = False
-    if fields.ptr()[].has("is_packed"):
-        v_is_packed = fields.ptr()[].get("is_packed").ptr()[].bool_value()
+    var v_is_union = _bool_field(fields[], "is_union", False)
+    var v_is_anonymous = _bool_field(fields[], "is_anonymous", False)
+    var v_is_complete = _bool_field(fields[], "is_complete", True)
+    var v_is_packed = _bool_field(fields[], "is_packed", False)
     var v_requested_align_bytes: Optional[Int] = {}
     if fields.ptr()[].has("requested_align_bytes"):
         v_requested_align_bytes = _decode_optional_int(
@@ -1472,7 +1235,7 @@ def _encode_struct(value: Struct) -> JSON:
     fields["decl_id"] = ArcPointer(JSON.string(value.decl_id.copy()))
     fields["name"] = ArcPointer(JSON.string(value.name.copy()))
     fields["c_name"] = ArcPointer(JSON.string(value.c_name.copy()))
-    fields["fields"] = ArcPointer(_encode_list_field(value.fields))
+    fields["fields"] = ArcPointer(_encode_list[Field, _encode_field](value.fields))
     fields["size_bytes"] = ArcPointer(JSON.integer(value.size_bytes))
     fields["align_bytes"] = ArcPointer(JSON.integer(value.align_bytes))
     fields["is_union"] = ArcPointer(JSON.boolean(value.is_union))
@@ -1754,13 +1517,13 @@ def _decode_enum(value: JSON) raises -> Enum:
     var v_name = fields.ptr()[].get("name").ptr()[].text()
     var v_c_name = fields.ptr()[].get("c_name").ptr()[].text()
     var v_underlying = _decode_inttype(fields.ptr()[].get("underlying").ptr()[])
-    var v_enumerants = _decode_list_enumerant(fields.ptr()[].get("enumerants").ptr()[])
+    var v_enumerants = _decode_list[Enumerant, _decode_enumerant](
+        fields.ptr()[].get("enumerants").ptr()[]
+    )
     var v_alias_names: List[String] = List[String]()
     if fields.ptr()[].has("alias_names"):
         v_alias_names = _decode_list_string(fields.ptr()[].get("alias_names").ptr()[])
-    var v_is_anonymous: Bool = False
-    if fields.ptr()[].has("is_anonymous"):
-        v_is_anonymous = fields.ptr()[].get("is_anonymous").ptr()[].bool_value()
+    var v_is_anonymous = _bool_field(fields[], "is_anonymous", False)
     var v_doc: Optional[DocComment] = {}
     if fields.ptr()[].has("doc"):
         v_doc = _decode_optional_doccomment(fields.ptr()[].get("doc").ptr()[])
@@ -1782,7 +1545,7 @@ def _encode_enum(value: Enum) -> JSON:
     fields["name"] = ArcPointer(JSON.string(value.name.copy()))
     fields["c_name"] = ArcPointer(JSON.string(value.c_name.copy()))
     fields["underlying"] = ArcPointer(_encode_inttype(value.underlying))
-    fields["enumerants"] = ArcPointer(_encode_list_enumerant(value.enumerants))
+    fields["enumerants"] = ArcPointer(_encode_list[Enumerant, _encode_enumerant](value.enumerants))
     fields["alias_names"] = ArcPointer(_encode_list_string(value.alias_names))
     fields["is_anonymous"] = ArcPointer(JSON.boolean(value.is_anonymous))
     fields["doc"] = ArcPointer(_encode_optional_doccomment(value.doc))
@@ -1851,15 +1614,13 @@ def _decode_function(value: JSON) raises -> Function:
     var fields = _fields(
         value,
         "Function",
-        "|name|link_name|ret|params|is_variadic|decl_id|calling_convention|attrs|doc|",
+        "|name|link_name|ret|params|is_variadic|has_prototype|decl_id|calling_convention|attrs|doc|",
     )
     var v_name = fields.ptr()[].get("name").ptr()[].text()
     var v_link_name = fields.ptr()[].get("link_name").ptr()[].text()
     var v_ret = ArcPointer(decode_c_type(fields.ptr()[].get("ret").ptr()[]))
-    var v_params = _decode_list_cparam(fields.ptr()[].get("params").ptr()[])
-    var v_is_variadic: Bool = False
-    if fields.ptr()[].has("is_variadic"):
-        v_is_variadic = fields.ptr()[].get("is_variadic").ptr()[].bool_value()
+    var v_params = _decode_list[CParam, _decode_cparam](fields.ptr()[].get("params").ptr()[])
+    var v_is_variadic = _bool_field(fields[], "is_variadic", False)
     var v_decl_id: String = ""
     if fields.ptr()[].has("decl_id"):
         v_decl_id = fields.ptr()[].get("decl_id").ptr()[].text()
@@ -1884,6 +1645,7 @@ def _decode_function(value: JSON) raises -> Function:
         v_calling_convention^,
         v_attrs^,
         v_doc^,
+        has_prototype=_bool_field(fields[], "has_prototype", True),
     )
 
 
@@ -1892,8 +1654,10 @@ def _encode_function(value: Function) -> JSON:
     fields["name"] = ArcPointer(JSON.string(value.name.copy()))
     fields["link_name"] = ArcPointer(JSON.string(value.link_name.copy()))
     fields["ret"] = ArcPointer(encode_c_type(value.ret.ptr()[]))
-    fields["params"] = ArcPointer(_encode_list_cparam(value.params))
+    fields["params"] = ArcPointer(_encode_list[CParam, _encode_cparam](value.params))
     fields["is_variadic"] = ArcPointer(JSON.boolean(value.is_variadic))
+    if not value.has_prototype:
+        fields["has_prototype"] = ArcPointer(JSON.boolean(False))
     fields["decl_id"] = ArcPointer(JSON.string(value.decl_id.copy()))
     fields["calling_convention"] = ArcPointer(_encode_optional_string(value.calling_convention))
     fields["attrs"] = ArcPointer(_encode_functionattrs(value.attrs))
@@ -1961,9 +1725,7 @@ def _decode_globalvar(value: JSON) raises -> GlobalVar:
     var v_name = fields.ptr()[].get("name").ptr()[].text()
     var v_link_name = fields.ptr()[].get("link_name").ptr()[].text()
     var v_type = ArcPointer(decode_c_type(fields.ptr()[].get("type").ptr()[]))
-    var v_is_const: Bool = False
-    if fields.ptr()[].has("is_const"):
-        v_is_const = fields.ptr()[].get("is_const").ptr()[].bool_value()
+    var v_is_const = _bool_field(fields[], "is_const", False)
     var v_initializer: Optional[ArcPointer[CConstExpr]] = {}
     if fields.ptr()[].has("initializer"):
         v_initializer = _decode_optional_arcpointer_cconstexpr(
@@ -2080,10 +1842,12 @@ def _decode_unit(value: JSON) raises -> Unit:
     var v_target_abi = _decode_targetabi(fields.ptr()[].get("target_abi").ptr()[])
     var v_decls: List[Decl] = List[Decl]()
     if fields.ptr()[].has("decls"):
-        v_decls = _decode_list_decl(fields.ptr()[].get("decls").ptr()[])
+        v_decls = _decode_list[Decl, decode_decl](fields.ptr()[].get("decls").ptr()[])
     var v_diagnostics: List[IRDiagnostic] = List[IRDiagnostic]()
     if fields.ptr()[].has("diagnostics"):
-        v_diagnostics = _decode_list_irdiagnostic(fields.ptr()[].get("diagnostics").ptr()[])
+        v_diagnostics = _decode_list[IRDiagnostic, _decode_irdiagnostic](
+            fields.ptr()[].get("diagnostics").ptr()[]
+        )
     return Unit(v_source_header^, v_library^, v_link_name^, v_target_abi^, v_decls^, v_diagnostics^)
 
 
@@ -2093,8 +1857,10 @@ def _encode_unit(value: Unit) -> JSON:
     fields["library"] = ArcPointer(JSON.string(value.library.copy()))
     fields["link_name"] = ArcPointer(JSON.string(value.link_name.copy()))
     fields["target_abi"] = ArcPointer(_encode_targetabi(value.target_abi))
-    fields["decls"] = ArcPointer(_encode_list_decl(value.decls))
-    fields["diagnostics"] = ArcPointer(_encode_list_irdiagnostic(value.diagnostics))
+    fields["decls"] = ArcPointer(_encode_list[Decl, encode_decl](value.decls))
+    fields["diagnostics"] = ArcPointer(
+        _encode_list[IRDiagnostic, _encode_irdiagnostic](value.diagnostics)
+    )
     return node("Unit", fields^)
 
 
@@ -2162,17 +1928,23 @@ def _decode_moduledependencies(value: JSON) raises -> ModuleDependencies:
     var fields = _fields(value, "ModuleDependencies", "|imports|support_decls|")
     var v_imports: List[ModuleImport] = List[ModuleImport]()
     if fields.ptr()[].has("imports"):
-        v_imports = _decode_list_moduleimport(fields.ptr()[].get("imports").ptr()[])
+        v_imports = _decode_list[ModuleImport, _decode_moduleimport](
+            fields.ptr()[].get("imports").ptr()[]
+        )
     var v_support_decls: List[SupportDecl] = List[SupportDecl]()
     if fields.ptr()[].has("support_decls"):
-        v_support_decls = _decode_list_supportdecl(fields.ptr()[].get("support_decls").ptr()[])
+        v_support_decls = _decode_list[SupportDecl, _decode_supportdecl](
+            fields.ptr()[].get("support_decls").ptr()[]
+        )
     return ModuleDependencies(v_imports^, v_support_decls^)
 
 
 def _encode_moduledependencies(value: ModuleDependencies) -> JSON:
     var fields = Dict[String, ArcPointer[JSON]]()
-    fields["imports"] = ArcPointer(_encode_list_moduleimport(value.imports))
-    fields["support_decls"] = ArcPointer(_encode_list_supportdecl(value.support_decls))
+    fields["imports"] = ArcPointer(_encode_list[ModuleImport, _encode_moduleimport](value.imports))
+    fields["support_decls"] = ArcPointer(
+        _encode_list[SupportDecl, _encode_supportdecl](value.support_decls)
+    )
     return node("ModuleDependencies", fields^)
 
 
@@ -2253,14 +2025,16 @@ def _decode_parametrictype(value: JSON) raises -> ParametricType:
     var v_base = _decode_parametricbase(fields.ptr()[].get("base").ptr()[])
     var v_args: List[ParametricArg] = List[ParametricArg]()
     if fields.ptr()[].has("args"):
-        v_args = _decode_list_parametricarg(fields.ptr()[].get("args").ptr()[])
+        v_args = _decode_list[ParametricArg, decode_parametric_arg](
+            fields.ptr()[].get("args").ptr()[]
+        )
     return ParametricType(v_base, v_args^)
 
 
 def _encode_parametrictype(value: ParametricType) -> JSON:
     var fields = Dict[String, ArcPointer[JSON]]()
     fields["base"] = ArcPointer(JSON.string(value.base.value()))
-    fields["args"] = ArcPointer(_encode_list_parametricarg(value.args))
+    fields["args"] = ArcPointer(_encode_list[ParametricArg, encode_parametric_arg](value.args))
     return node("ParametricType", fields^)
 
 
@@ -2334,9 +2108,7 @@ def _decode_bitfieldfield(value: JSON) raises -> BitfieldField:
     var v_bit_offset = fields.ptr()[].get("bit_offset").ptr()[].int_value()
     var v_bit_width = fields.ptr()[].get("bit_width").ptr()[].int_value()
     var v_signed = fields.ptr()[].get("signed").ptr()[].bool_value()
-    var v_bool_semantics: Bool = False
-    if fields.ptr()[].has("bool_semantics"):
-        v_bool_semantics = fields.ptr()[].get("bool_semantics").ptr()[].bool_value()
+    var v_bool_semantics = _bool_field(fields[], "bool_semantics", False)
     var v_doc: Optional[DocComment] = {}
     if fields.ptr()[].has("doc"):
         v_doc = _decode_optional_doccomment(fields.ptr()[].get("doc").ptr()[])
@@ -2378,7 +2150,9 @@ def _decode_bitfieldgroupmember(value: JSON) raises -> BitfieldGroupMember:
     var v_storage_width_bits = fields.ptr()[].get("storage_width_bits").ptr()[].int_value()
     var v_fields: List[BitfieldField] = List[BitfieldField]()
     if fields.ptr()[].has("fields"):
-        v_fields = _decode_list_bitfieldfield(fields.ptr()[].get("fields").ptr()[])
+        v_fields = _decode_list[BitfieldField, _decode_bitfieldfield](
+            fields.ptr()[].get("fields").ptr()[]
+        )
     return BitfieldGroupMember(
         v_storage_name^,
         v_storage_type^,
@@ -2396,7 +2170,7 @@ def _encode_bitfieldgroupmember(value: BitfieldGroupMember) -> JSON:
     fields["byte_offset"] = ArcPointer(JSON.integer(value.byte_offset))
     fields["first_index"] = ArcPointer(JSON.integer(value.first_index))
     fields["storage_width_bits"] = ArcPointer(JSON.integer(value.storage_width_bits))
-    fields["fields"] = ArcPointer(_encode_list_bitfieldfield(value.fields))
+    fields["fields"] = ArcPointer(_encode_list[BitfieldField, _encode_bitfieldfield](value.fields))
     return node("BitfieldGroupMember", fields^)
 
 
@@ -2442,13 +2216,17 @@ def _decode_initializer(value: JSON) raises -> Initializer:
     var fields = _fields(value, "Initializer", "|params|")
     var v_params: List[InitializerParam] = List[InitializerParam]()
     if fields.ptr()[].has("params"):
-        v_params = _decode_list_initializerparam(fields.ptr()[].get("params").ptr()[])
+        v_params = _decode_list[InitializerParam, _decode_initializerparam](
+            fields.ptr()[].get("params").ptr()[]
+        )
     return Initializer(v_params^)
 
 
 def _encode_initializer(value: Initializer) -> JSON:
     var fields = Dict[String, ArcPointer[JSON]]()
-    fields["params"] = ArcPointer(_encode_list_initializerparam(value.params))
+    fields["params"] = ArcPointer(
+        _encode_list[InitializerParam, _encode_initializerparam](value.params)
+    )
     return node("Initializer", fields^)
 
 
@@ -2489,29 +2267,33 @@ def _decode_structdecl(value: JSON) raises -> StructDecl:
     var v_align_decorator: Optional[Int] = {}
     if fields.ptr()[].has("align_decorator"):
         v_align_decorator = _decode_optional_int(fields.ptr()[].get("align_decorator").ptr()[])
-    var v_fieldwise_init: Bool = False
-    if fields.ptr()[].has("fieldwise_init"):
-        v_fieldwise_init = fields.ptr()[].get("fieldwise_init").ptr()[].bool_value()
+    var v_fieldwise_init = _bool_field(fields[], "fieldwise_init", False)
     var v_kind: StructKind = StructKind.PLAIN
     if fields.ptr()[].has("kind"):
         v_kind = _decode_structkind(fields.ptr()[].get("kind").ptr()[])
     var v_members: List[StructMember] = List[StructMember]()
     if fields.ptr()[].has("members"):
-        v_members = _decode_list_structmember(fields.ptr()[].get("members").ptr()[])
+        v_members = _decode_list[StructMember, decode_struct_member](
+            fields.ptr()[].get("members").ptr()[]
+        )
     var v_comptime_members: List[ComptimeMember] = List[ComptimeMember]()
     if fields.ptr()[].has("comptime_members"):
-        v_comptime_members = _decode_list_comptimemember(
+        v_comptime_members = _decode_list[ComptimeMember, _decode_comptimemember](
             fields.ptr()[].get("comptime_members").ptr()[]
         )
     var v_initializers: List[Initializer] = List[Initializer]()
     if fields.ptr()[].has("initializers"):
-        v_initializers = _decode_list_initializer(fields.ptr()[].get("initializers").ptr()[])
+        v_initializers = _decode_list[Initializer, _decode_initializer](
+            fields.ptr()[].get("initializers").ptr()[]
+        )
     var v_flexible_tail: Optional[FlexibleTail] = {}
     if fields.ptr()[].has("flexible_tail"):
         v_flexible_tail = _decode_optional_flexibletail(fields.ptr()[].get("flexible_tail").ptr()[])
     var v_diagnostics: List[MappingNote] = List[MappingNote]()
     if fields.ptr()[].has("diagnostics"):
-        v_diagnostics = _decode_list_mappingnote(fields.ptr()[].get("diagnostics").ptr()[])
+        v_diagnostics = _decode_list[MappingNote, _decode_mappingnote](
+            fields.ptr()[].get("diagnostics").ptr()[]
+        )
     var v_doc: Optional[DocComment] = {}
     if fields.ptr()[].has("doc"):
         v_doc = _decode_optional_doccomment(fields.ptr()[].get("doc").ptr()[])
@@ -2541,11 +2323,17 @@ def _encode_structdecl(value: StructDecl) -> JSON:
     fields["align_decorator"] = ArcPointer(_encode_optional_int(value.align_decorator))
     fields["fieldwise_init"] = ArcPointer(JSON.boolean(value.fieldwise_init))
     fields["kind"] = ArcPointer(JSON.string(value.kind.value()))
-    fields["members"] = ArcPointer(_encode_list_structmember(value.members))
-    fields["comptime_members"] = ArcPointer(_encode_list_comptimemember(value.comptime_members))
-    fields["initializers"] = ArcPointer(_encode_list_initializer(value.initializers))
+    fields["members"] = ArcPointer(_encode_list[StructMember, encode_struct_member](value.members))
+    fields["comptime_members"] = ArcPointer(
+        _encode_list[ComptimeMember, _encode_comptimemember](value.comptime_members)
+    )
+    fields["initializers"] = ArcPointer(
+        _encode_list[Initializer, _encode_initializer](value.initializers)
+    )
     fields["flexible_tail"] = ArcPointer(_encode_optional_flexibletail(value.flexible_tail))
-    fields["diagnostics"] = ArcPointer(_encode_list_mappingnote(value.diagnostics))
+    fields["diagnostics"] = ArcPointer(
+        _encode_list[MappingNote, _encode_mappingnote](value.diagnostics)
+    )
     fields["doc"] = ArcPointer(_encode_optional_doccomment(value.doc))
     return node("StructDecl", fields^)
 
@@ -2573,7 +2361,9 @@ def _decode_aliasdecl(value: JSON) raises -> AliasDecl:
         )
     var v_diagnostics: List[MappingNote] = List[MappingNote]()
     if fields.ptr()[].has("diagnostics"):
-        v_diagnostics = _decode_list_mappingnote(fields.ptr()[].get("diagnostics").ptr()[])
+        v_diagnostics = _decode_list[MappingNote, _decode_mappingnote](
+            fields.ptr()[].get("diagnostics").ptr()[]
+        )
     var v_doc: Optional[DocComment] = {}
     if fields.ptr()[].has("doc"):
         v_doc = _decode_optional_doccomment(fields.ptr()[].get("doc").ptr()[])
@@ -2589,7 +2379,9 @@ def _encode_aliasdecl(value: AliasDecl) -> JSON:
     fields["type_value"] = ArcPointer(_encode_optional_arcpointer_mojotype(value.type_value))
     fields["const_type"] = ArcPointer(_encode_optional_arcpointer_mojotype(value.const_type))
     fields["const_value"] = ArcPointer(_encode_optional_arcpointer_mojoconstexpr(value.const_value))
-    fields["diagnostics"] = ArcPointer(_encode_list_mappingnote(value.diagnostics))
+    fields["diagnostics"] = ArcPointer(
+        _encode_list[MappingNote, _encode_mappingnote](value.diagnostics)
+    )
     fields["doc"] = ArcPointer(_encode_optional_doccomment(value.doc))
     return node("AliasDecl", fields^)
 
@@ -2618,7 +2410,7 @@ def _decode_functiondecl(value: JSON) raises -> FunctionDecl:
     var v_link_name = fields.ptr()[].get("link_name").ptr()[].text()
     var v_params: List[MojoParam] = List[MojoParam]()
     if fields.ptr()[].has("params"):
-        v_params = _decode_list_mojoparam(fields.ptr()[].get("params").ptr()[])
+        v_params = _decode_list[MojoParam, _decode_mojoparam](fields.ptr()[].get("params").ptr()[])
     var v_return_type: ArcPointer[MojoType] = ArcPointer(
         MojoType.builtin_type(BuiltinType(MojoBuiltin.NONE))
     )
@@ -2638,7 +2430,9 @@ def _decode_functiondecl(value: JSON) raises -> FunctionDecl:
         v_num_fixed_args = _decode_optional_int(fields.ptr()[].get("num_fixed_args").ptr()[])
     var v_diagnostics: List[MappingNote] = List[MappingNote]()
     if fields.ptr()[].has("diagnostics"):
-        v_diagnostics = _decode_list_mappingnote(fields.ptr()[].get("diagnostics").ptr()[])
+        v_diagnostics = _decode_list[MappingNote, _decode_mappingnote](
+            fields.ptr()[].get("diagnostics").ptr()[]
+        )
     var v_doc: Optional[DocComment] = {}
     if fields.ptr()[].has("doc"):
         v_doc = _decode_optional_doccomment(fields.ptr()[].get("doc").ptr()[])
@@ -2660,13 +2454,15 @@ def _encode_functiondecl(value: FunctionDecl) -> JSON:
     var fields = Dict[String, ArcPointer[JSON]]()
     fields["name"] = ArcPointer(JSON.string(value.name.copy()))
     fields["link_name"] = ArcPointer(JSON.string(value.link_name.copy()))
-    fields["params"] = ArcPointer(_encode_list_mojoparam(value.params))
+    fields["params"] = ArcPointer(_encode_list[MojoParam, _encode_mojoparam](value.params))
     fields["return_type"] = ArcPointer(encode_mojo_type(value.return_type.ptr()[]))
     fields["kind"] = ArcPointer(JSON.string(value.kind.value()))
     fields["call_target"] = ArcPointer(_encode_calltarget(value.call_target))
     fields["attrs"] = ArcPointer(_encode_functionattrs(value.attrs))
     fields["num_fixed_args"] = ArcPointer(_encode_optional_int(value.num_fixed_args))
-    fields["diagnostics"] = ArcPointer(_encode_list_mappingnote(value.diagnostics))
+    fields["diagnostics"] = ArcPointer(
+        _encode_list[MappingNote, _encode_mappingnote](value.diagnostics)
+    )
     fields["doc"] = ArcPointer(_encode_optional_doccomment(value.doc))
     return node("FunctionDecl", fields^)
 
@@ -2678,15 +2474,15 @@ def _decode_globaldecl(value: JSON) raises -> GlobalDecl:
     var v_name = fields.ptr()[].get("name").ptr()[].text()
     var v_link_name = fields.ptr()[].get("link_name").ptr()[].text()
     var v_value_type = ArcPointer(decode_mojo_type(fields.ptr()[].get("value_type").ptr()[]))
-    var v_is_const: Bool = False
-    if fields.ptr()[].has("is_const"):
-        v_is_const = fields.ptr()[].get("is_const").ptr()[].bool_value()
+    var v_is_const = _bool_field(fields[], "is_const", False)
     var v_kind: GlobalKind = GlobalKind.WRAPPER
     if fields.ptr()[].has("kind"):
         v_kind = _decode_globalkind(fields.ptr()[].get("kind").ptr()[])
     var v_diagnostics: List[MappingNote] = List[MappingNote]()
     if fields.ptr()[].has("diagnostics"):
-        v_diagnostics = _decode_list_mappingnote(fields.ptr()[].get("diagnostics").ptr()[])
+        v_diagnostics = _decode_list[MappingNote, _decode_mappingnote](
+            fields.ptr()[].get("diagnostics").ptr()[]
+        )
     var v_doc: Optional[DocComment] = {}
     if fields.ptr()[].has("doc"):
         v_doc = _decode_optional_doccomment(fields.ptr()[].get("doc").ptr()[])
@@ -2702,7 +2498,9 @@ def _encode_globaldecl(value: GlobalDecl) -> JSON:
     fields["value_type"] = ArcPointer(encode_mojo_type(value.value_type.ptr()[]))
     fields["is_const"] = ArcPointer(JSON.boolean(value.is_const))
     fields["kind"] = ArcPointer(JSON.string(value.kind.value()))
-    fields["diagnostics"] = ArcPointer(_encode_list_mappingnote(value.diagnostics))
+    fields["diagnostics"] = ArcPointer(
+        _encode_list[MappingNote, _encode_mappingnote](value.diagnostics)
+    )
     fields["doc"] = ArcPointer(_encode_optional_doccomment(value.doc))
     return node("GlobalDecl", fields^)
 
@@ -2727,7 +2525,7 @@ def _decode_mojomodule(value: JSON) raises -> MojoModule:
         v_dependencies = _decode_moduledependencies(fields.ptr()[].get("dependencies").ptr()[])
     var v_decls: List[MojoDecl] = List[MojoDecl]()
     if fields.ptr()[].has("decls"):
-        v_decls = _decode_list_mojodecl(fields.ptr()[].get("decls").ptr()[])
+        v_decls = _decode_list[MojoDecl, decode_mojo_decl](fields.ptr()[].get("decls").ptr()[])
     return MojoModule(
         v_source_header^,
         v_library^,
@@ -2747,7 +2545,7 @@ def _encode_mojomodule(value: MojoModule) -> JSON:
     fields["link_mode"] = ArcPointer(JSON.string(value.link_mode.value()))
     fields["library_path_hint"] = ArcPointer(_encode_optional_string(value.library_path_hint))
     fields["dependencies"] = ArcPointer(_encode_moduledependencies(value.dependencies))
-    fields["decls"] = ArcPointer(_encode_list_mojodecl(value.decls))
+    fields["decls"] = ArcPointer(_encode_list[MojoDecl, encode_mojo_decl](value.decls))
     return node("MojoModule", fields^)
 
 

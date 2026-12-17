@@ -316,5 +316,13 @@ def lower_fnptr(
             if any_name:
                 names = values^
     return CFunctionPtr(
-        ret^, params^, names^, variadic, calling_convention(t), False, size, align.copy()
+        ret^,
+        params^,
+        names^,
+        variadic,
+        calling_convention(t),
+        False,
+        size,
+        align.copy(),
+        has_prototype=t.kind() == TypeKind.FUNCTION_PROTO,
     )

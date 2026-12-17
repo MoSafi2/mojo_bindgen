@@ -1,6 +1,6 @@
 """Generation from constructed CIR; header parsing is a later native slice."""
 from std.memory import ArcPointer
-from .ir import Unit, MojoModule
+from .ir import Unit, MojoModule, IRDiagnostic, FunctionKind, GlobalKind, AliasKind
 from .analysis.pipeline import AnalysisOrchestrator
 from .analysis.mojo.mojo_emit_options import MojoEmitOptions
 from .codegen.mojo_ir_printer import render_mojo_module, MojoIRPrintOptions
@@ -13,6 +13,63 @@ struct BackendResult(Copyable, Movable):
     var mojo_module: MojoModule
     var bindings_source: String
     var layout_test_source: Optional[String]
+    var abi_diagnostics: List[IRDiagnostic]
+
+    def with_source(deinit self, var unit: Unit) -> BindgenResult:
+        return BindgenResult(
+            unit^,
+            self.mojo_module^,
+            self.bindings_source^,
+            self.layout_test_source^,
+            self.abi_diagnostics^,
+        )
+
+
+@fieldwise_init
+struct ABIError(Movable):
+    var message: String
+
+
+def require_abi(diagnostics: List[IRDiagnostic]) raises ABIError:
+    if diagnostics:
+        raise ABIError(diagnostics[0].message.copy())
+
+
+def _abi_diagnostics(module: MojoModule) -> List[IRDiagnostic]:
+    var result = List[IRDiagnostic]()
+    for decl in module.decls:
+        var name: String
+        var reason: String
+        match decl:
+            case .function_decl(v):
+                if (
+                    v.kind == FunctionKind.WRAPPER
+                    or v.kind == FunctionKind.EXTERN_DECLARATION
+                    or v.kind == FunctionKind.DIRECTIVE_STUB
+                ):
+                    continue
+                name = v.link_name.copy()
+                reason = v.diagnostics[0].message.copy() if v.diagnostics else v.kind.value()
+            case .global_decl(v):
+                if v.kind != GlobalKind.STUB:
+                    continue
+                name = v.link_name.copy()
+                reason = v.diagnostics[0].message.copy() if v.diagnostics else String(
+                    "unsupported atomic global"
+                )
+            case .alias_decl(v):
+                if (
+                    v.kind != AliasKind.TYPE_ALIAS
+                    or not v.diagnostics
+                    or v.diagnostics[0].category != "stub_mapping"
+                ):
+                    continue
+                name = v.name.copy()
+                reason = v.diagnostics[0].message.copy()
+            case .struct_decl(_):
+                continue
+        result.append(IRDiagnostic("warning", name + ": " + reason, decl_id=name.copy()))
+    return result^
 
 
 def generate_from_unit(
@@ -21,6 +78,14 @@ def generate_from_unit(
     layout_module_name: Optional[String] = {},
 ) raises -> BackendResult:
     var analysis = AnalysisOrchestrator(emit_options.copy()).analyze_normalized(unit)
+    var issues = List[IRDiagnostic]()
+    if emit_options.warn_abi or emit_options.strict_abi:
+        issues = _abi_diagnostics(analysis.mojo_module)
+    if emit_options.strict_abi:
+        try:
+            require_abi(issues)
+        except ABIError as e:
+            raise Error("strict ABI: " + e.message)
     var source = render_mojo_module(
         analysis.mojo_module,
         MojoIRPrintOptions(emit_options.module_comment, emit_options.emit_doc_comments),
@@ -30,9 +95,8 @@ def generate_from_unit(
         layout = render_layout_test_module(
             analysis.normalized_unit.ptr()[], analysis.mojo_module, layout_module_name.value()
         )
-    return BackendResult(
-        analysis.normalized_unit.copy(), analysis.mojo_module.copy(), source^, layout^
-    )
+    var normalized, module = analysis^.unpack()
+    return BackendResult(normalized^, module^, source^, layout^, issues^)
 
 
 from .parsing.parser import ClangParser
@@ -52,6 +116,9 @@ struct BindgenOptions(Copyable, Movable):
     var link_name: Optional[String]
     var compile_args: Optional[List[String]]
     var clang_options: Optional[ClangOptions]
+    var public_only: Bool
+    var allowlist: List[String]
+    var blocklist: List[String]
     var include_headers: List[String]
     var emit_options: MojoEmitOptions
     var layout_tests: Bool
@@ -66,6 +133,9 @@ struct BindgenOptions(Copyable, Movable):
         self.link_name = None
         self.compile_args = None
         self.clang_options = None
+        self.public_only = False
+        self.allowlist = List[String]()
+        self.blocklist = List[String]()
         self.include_headers = List[String]()
         self.emit_options = MojoEmitOptions()
         self.layout_tests = False
@@ -81,6 +151,7 @@ struct BindgenResult(Copyable, Movable):
     var mojo_module: MojoModule
     var bindings_source: String
     var layout_test_source: Optional[String]
+    var abi_diagnostics: List[IRDiagnostic]
 
 
 def path_stem(path: String) -> String:
@@ -101,7 +172,8 @@ struct BindgenOrchestrator(Copyable, Movable):
         var args: List[String]
         if self.options.clang_options:
             args = self.options.clang_options.value().to_args()
-            args.extend(default_system_compile_args())
+            var system = default_system_compile_args(args)
+            args.extend(system^)
         elif self.options.compile_args:
             args = self.options.compile_args.value().copy()
         else:
@@ -129,9 +201,9 @@ struct BindgenOrchestrator(Copyable, Movable):
             self.options.include_headers,
             self.options.clang_macro_fallback,
         )
-        return parser.run()
+        return parser.run(self.options.public_only, self.options.allowlist, self.options.blocklist)
 
-    def dump_preprocessed(self) raises -> String:
+    def dump_preprocessed(self, *, quiet: Bool = False) raises -> String:
         var frontend = ClangFrontend(
             self.options.header, self.normalized_clang_args(), self.options.include_headers
         )
@@ -139,9 +211,9 @@ struct BindgenOrchestrator(Copyable, Movable):
         args.extend(frontend.compile_args.copy())
         if len(frontend.include_headers):
             args.append("-")
-            return command_output(args, frontend.umbrella_source())
+            return command_output(args, frontend.umbrella_source(), quiet=quiet)
         args.append(frontend.header.copy())
-        return command_output(args)
+        return command_output(args, quiet=quiet)
 
     def run(self) raises -> BindgenResult:
         var unit = self.parse()
@@ -151,12 +223,7 @@ struct BindgenOrchestrator(Copyable, Movable):
                 self.options.output.value() if self.options.output else self.options.header
             )
         var result = generate_from_unit(unit, self.options.emit_options, module_name)
-        return BindgenResult(
-            unit^,
-            result.mojo_module.copy(),
-            result.bindings_source.copy(),
-            result.layout_test_source.copy(),
-        )
+        return result^.with_source(unit^)
 
 
 def bindgen(options: BindgenOptions) raises -> BindgenResult:

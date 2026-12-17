@@ -1,3 +1,4 @@
+from std.collections import Set
 from ...ir import *
 from ..common import mojo_ident
 from ._rewrite import EnumResolution, rewrite_decl
@@ -19,6 +20,7 @@ def _same_function(a: Function, b: Function) raises -> Bool:
         or a.link_name != b.link_name
         or not equal(a.ret, b.ret)
         or a.is_variadic != b.is_variadic
+        or a.has_prototype != b.has_prototype
         or not equal(a.calling_convention, b.calling_convention)
         or not equal(a.attrs, b.attrs)
         or len(a.params) != len(b.params)
@@ -48,33 +50,33 @@ struct CIRCanonicalizer:
                     decls.append(d.copy())
         for v in records.values():
             decls.append(Decl.struct_decl(v.copy()))
-        var functions = List[Function]()
+        var functions = Dict[String, List[Int]]()
         var filtered = List[Decl]()
         for d in decls:
-            var duplicate = False
-            match d:
-                case .function(v):
-                    for previous in functions:
+            if case .function(v) = d:
+                var duplicate = False
+                if v.link_name not in functions:
+                    functions[v.link_name] = List[Int]()
+                for index in functions[v.link_name]:
+                    if case .function(previous) = filtered[index]:
                         if _same_function(v, previous):
                             duplicate = True
                             break
-                    if not duplicate:
-                        functions.append(v.copy())
-                case _:
-                    pass
-            if not duplicate:
-                filtered.append(d.copy())
+                if duplicate:
+                    continue
+                functions[v.link_name].append(len(filtered))
+            filtered.append(d.copy())
         var last = Dict[String, Int]()
-        var claimed = Dict[String, Bool]()
+        var claimed = Set[String]()
         for i in range(len(filtered)):
             match filtered[i]:
                 case .macro_decl(v):
                     last[v.name] = i
                 case .const_decl(v):
-                    claimed[v.name] = True
+                    claimed.add(v.name.copy())
                 case .enum_decl(v):
                     for e in v.enumerants:
-                        claimed[e.name] = True
+                        claimed.add(e.name.copy())
                 case _:
                     pass
         decls = List[Decl]()
@@ -94,16 +96,16 @@ struct CIRCanonicalizer:
                     pass
             decls.append(filtered[i].copy())
         var typedefs = Dict[String, List[String]]()
-        var ordinary = Dict[String, Bool]()
+        var ordinary = Set[String]()
         var enums = Dict[String, Enum]()
         for d in decls:
             match d:
                 case .enum_decl(v):
                     enums[v.decl_id] = v.copy()
                     for e in v.enumerants:
-                        ordinary[mojo_ident(e.name)] = True
+                        ordinary.add(mojo_ident(e.name))
                 case .typedef(v):
-                    ordinary[mojo_ident(v.name)] = True
+                    ordinary.add(mojo_ident(v.name))
                     var target = _enum_ref(v.aliased.ptr()[])
                     if not target:
                         target = _enum_ref(v.canonical.ptr()[])
@@ -113,21 +115,21 @@ struct CIRCanonicalizer:
                             typedefs[key] = List[String]()
                         typedefs[key].append(v.name.copy())
                 case .struct_decl(v):
-                    ordinary[mojo_ident(v.name)] = True
+                    ordinary.add(mojo_ident(v.name))
                 case .function(v):
-                    ordinary[mojo_ident(v.name)] = True
+                    ordinary.add(mojo_ident(v.name))
                 case .global_var(v):
-                    ordinary[mojo_ident(v.name)] = True
+                    ordinary.add(mojo_ident(v.name))
                 case .const_decl(v):
-                    ordinary[mojo_ident(v.name)] = True
+                    ordinary.add(mojo_ident(v.name))
                 case .macro_decl(v):
-                    ordinary[mojo_ident(v.name)] = True
+                    ordinary.add(mojo_ident(v.name))
         var names = Dict[String, EnumResolution]()
-        var claimed_enums = Dict[String, Bool]()
+        var claimed_enums = Set[String]()
         for d in decls:
             match d:
                 case .enum_decl(v):
-                    var e = enums[v.decl_id].copy()
+                    ref e = enums[v.decl_id]
                     var tag = String()
                     if not e.is_anonymous:
                         tag = e.c_name.copy()
@@ -146,13 +148,12 @@ struct CIRCanonicalizer:
                         and t not in claimed_enums
                     ):
                         aliases.append(tag.copy())
-                        claimed_enums[t] = True
-                    claimed_enums[p] = True
+                        claimed_enums.add(t.copy())
+                    claimed_enums.add(p.copy())
                     names[v.decl_id] = EnumResolution(primary^, aliases^)
                 case _:
                     pass
-        var result = unit.copy()
-        result.decls = List[Decl]()
+        var result = unit.empty_like()
         for d in decls:
             result.decls.append(rewrite_decl(d, names))
         return result^

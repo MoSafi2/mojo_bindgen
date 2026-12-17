@@ -121,7 +121,7 @@ def test_direct_memory_returns_and_codec() raises:
     var result = generate_from_unit(_block())
     assert_true(_kind(result.mojo_module) == FunctionKind.EXTERN_DECLARATION)
     assert_true('@extern("c_make_block")' in result.bindings_source)
-    assert_true('def make_block() abi("C") -> Block:' in result.bindings_source)
+    assert_true("def make_block() abi(.c) -> Block:" in result.bindings_source)
     var encoded = dumps_mojo_ir(result.mojo_module)
     assert_equal(dumps_mojo_ir(loads_mojo_ir(encoded)), encoded)
     var options = MojoEmitOptions(linking=LinkMode.OWNED_DL_HANDLE)
@@ -149,7 +149,7 @@ def test_memory_return_eligibility_is_conservative() raises:
         var owner = ArcPointer(unit^)
         var queries = CABIQueries(ArcPointer(build_analysis_context(owner)))
         if case .function(f) = owner[].decls[1]:
-            assert_false(queries.memory_return_eligible(f))
+            assert_false(queries.needs_extern(f))
 
 
 def test_printer_rejects_unfinalized_or_corrupted_modules() raises:

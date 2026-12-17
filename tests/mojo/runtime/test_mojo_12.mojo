@@ -16,15 +16,15 @@ def test_varargs_reject_unsafe_arguments_2b0d1c0f1e03() raises:
     check_case("test_mojo_12/2b0d1c0f1e03.json.gz")
 
 
-def test_varargs_reject_unsafe_arguments_b8b0b96ed493() raises:
+def test_default_promotions_b8b0b96ed493() raises:
     check_case("test_mojo_12/b8b0b96ed493.json.gz")
 
 
-def test_varargs_reject_unsafe_arguments_81009faf1a93() raises:
+def test_default_promotions_81009faf1a93() raises:
     check_case("test_mojo_12/81009faf1a93.json.gz")
 
 
-def test_varargs_reject_unsafe_arguments_955fda263eb2() raises:
+def test_default_promotions_955fda263eb2() raises:
     check_case("test_mojo_12/955fda263eb2.json.gz")
 
 

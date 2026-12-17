@@ -1,10 +1,109 @@
 """Shared binding support source."""
 from ..ir import LinkMode, MojoModule
 
-comptime _DYNAMIC_LIBRARY_LOADER = '\ndef _bindgen_env_path(name: String) -> String:\n    var value = getenv(name)\n    if value:\n        return value\n    return ""\n\ndef _bindgen_append_dylib_candidate(mut paths: List[Path], path: String):\n    if path != "":\n        paths.append(Path(path))\n\ndef _bindgen_dylib_candidates() -> List[Path]:\n    var paths = List[Path]()\n    _bindgen_append_dylib_candidate(paths, _bindgen_env_path(_BINDGEN_LIB_PATH_ENV))\n    _bindgen_append_dylib_candidate(paths, _bindgen_env_path(_BINDGEN_GENERIC_LIB_PATH_ENV))\n    _bindgen_append_dylib_candidate(paths, _BINDGEN_LIB_PATH_CANDIDATE)\n    comptime suffix = platform_map["shared library suffix", linux=".so", macos=".dylib"]()\n    var filename = "lib" + String(_BINDGEN_LINK_NAME) + String(suffix)\n    var prefix = _bindgen_env_path("CONDA_PREFIX")\n    if prefix:\n        paths.append(Path(prefix + "/lib/" + filename))\n        paths.append(Path(prefix + "/bin/" + filename))\n    var project_root = _bindgen_env_path("PIXI_PROJECT_ROOT")\n    var env_name = _bindgen_env_path("PIXI_ENVIRONMENT_NAME")\n    if project_root and env_name:\n        paths.append(Path(project_root + "/.pixi/envs/" + env_name + "/lib/" + filename))\n    paths.append(Path(String(_BINDGEN_LINK_NAME)))\n    paths.append(Path(filename))\n    comptime if CompilationTarget.is_linux():\n        paths.append(Path(filename + ".1"))\n    elif CompilationTarget.is_macos():\n        paths.append(Path("/usr/local/lib/" + filename))\n        paths.append(Path("/opt/homebrew/lib/" + filename))\n    return paths^\n\ndef _bindgen_init_dylib() -> OwnedDLHandle:\n    var paths = _bindgen_dylib_candidates()\n    for path in paths:\n        try:\n            return OwnedDLHandle(path)\n        except:\n            pass\n    abort(t"bindgen: failed to load dynamic library \'{_BINDGEN_LIB_NAME}\' from {paths}")\n'
-comptime _CACHED_DL_HELPERS = "# The cached owner lives until process teardown; do not close it.\ndef _bindgen_dylib() -> Pointer[OwnedDLHandle, MutUntrackedOrigin]:\n    try:\n        return _BINDGEN_DYLIB.get_or_create_ptr()\n    except e:\n        abort(t\"bindgen: failed to initialize dynamic library '{_BINDGEN_LIB_NAME}': {e}\")"
-comptime _GLOBAL_SYMBOL_HELPERS = "struct GlobalVar[T: Copyable & Deinitable, //, link: StaticString]:\n    @staticmethod\n    def _raw() -> Pointer[Self.T, MutUntrackedOrigin]:\n        var owner = _bindgen_dylib()\n        if case .some(ptr) = owner[].get_symbol[Self.T](StringSpan(Self.link)):\n            return ptr\n        abort(t\"bindgen: missing C global symbol '{Self.link}' in dynamic library '{_BINDGEN_LIB_NAME}'\")\n\n    @staticmethod\n    def ptr() -> Pointer[Self.T, MutUntrackedOrigin]:\n        return Self._raw()\n\n    @staticmethod\n    def load() -> Self.T:\n        return Self._raw()[].copy()\n\n    @staticmethod\n    def store(value: Self.T):\n        var p = Self._raw()\n        p[] = value.copy()\n\nstruct GlobalConst[T: Copyable & Deinitable, //, link: StaticString]:\n    @staticmethod\n    def _raw() -> Pointer[Self.T, ImmUntrackedOrigin]:\n        var owner = _bindgen_dylib().as_imm()\n        if case .some(ptr) = owner[].get_symbol[Self.T](StringSpan(Self.link)):\n            return ptr\n        abort(t\"bindgen: missing C global symbol '{Self.link}' in dynamic library '{_BINDGEN_LIB_NAME}'\")\n\n    @staticmethod\n    def ptr() -> Pointer[Self.T, ImmUntrackedOrigin]:\n        return Self._raw()\n\n    @staticmethod\n    def load() -> Self.T:\n        return Self._raw()[].copy()"
-comptime _VARIADIC_HELPERS = 'def _bindgen_check_vararg[T: AnyType]():\n    # Qualified reflection names identify std pointer families without accepting\n    # user structs named Pointer/Optional. Restrict pointers to generic address space.\n    comptime name = reflect[T].name[qualified_builtins=True]()\n    comptime pointer = name.startswith("std.memory.pointer.Pointer[") and name.endswith(", {0}]")\n    comptime nullable_pointer = name.startswith("std.collections.optional.Optional[std.memory.pointer.Pointer[") and name.endswith(", {0}]]")\n    comptime assert (\n        T == c_int or T == c_uint or T == c_long or T == c_ulong\n        or T == c_long_long or T == c_ulong_long or T == c_double\n        or ((pointer or nullable_pointer) and conforms_to(T, RegisterPassable))\n    ), "C vararg requires a promoted C integer, Float64, or raw pointer; promote narrow integers/Bool to c_int and Float32 to Float64"\n'
+comptime _DYNAMIC_LIBRARY_LOADER = """
+def _bindgen_env_path(name: String) -> String:
+    var value = getenv(name)
+    if value:
+        return value
+    return ""
+
+def _bindgen_append_dylib_candidate(mut paths: List[Path], path: String):
+    if path != "":
+        paths.append(Path(path))
+
+def _bindgen_dylib_candidates() -> List[Path]:
+    var paths = List[Path]()
+    _bindgen_append_dylib_candidate(paths, _bindgen_env_path(_BINDGEN_LIB_PATH_ENV))
+    _bindgen_append_dylib_candidate(paths, _bindgen_env_path(_BINDGEN_GENERIC_LIB_PATH_ENV))
+    _bindgen_append_dylib_candidate(paths, _BINDGEN_LIB_PATH_CANDIDATE)
+    comptime suffix = platform_map["shared library suffix", linux=".so", macos=".dylib"]()
+    var filename = "lib" + String(_BINDGEN_LINK_NAME) + String(suffix)
+    var prefix = _bindgen_env_path("CONDA_PREFIX")
+    if prefix:
+        paths.append(Path(prefix + "/lib/" + filename))
+        paths.append(Path(prefix + "/bin/" + filename))
+    var project_root = _bindgen_env_path("PIXI_PROJECT_ROOT")
+    var env_name = _bindgen_env_path("PIXI_ENVIRONMENT_NAME")
+    if project_root and env_name:
+        paths.append(Path(project_root + "/.pixi/envs/" + env_name + "/lib/" + filename))
+    paths.append(Path(String(_BINDGEN_LINK_NAME)))
+    paths.append(Path(filename))
+    comptime if CompilationTarget.is_linux():
+        paths.append(Path(filename + ".1"))
+    elif CompilationTarget.is_macos():
+        paths.append(Path("/usr/local/lib/" + filename))
+        paths.append(Path("/opt/homebrew/lib/" + filename))
+    return paths^
+
+def _bindgen_init_dylib() -> OwnedDLHandle:
+    var paths = _bindgen_dylib_candidates()
+    for path in paths:
+        try:
+            return OwnedDLHandle(path)
+        except:
+            pass
+    abort(t"bindgen: failed to load dynamic library '{_BINDGEN_LIB_NAME}' from {paths}")
+"""
+comptime _CACHED_DL_HELPERS = """# The cached owner lives until process teardown; do not close it.
+def _bindgen_dylib() -> Pointer[OwnedDLHandle, MutUntrackedOrigin]:
+    try:
+        return _BINDGEN_DYLIB.get_or_create_ptr()
+    except e:
+        abort(t"bindgen: failed to initialize dynamic library '{_BINDGEN_LIB_NAME}': {e}")"""
+comptime _GLOBAL_SYMBOL_HELPERS = """struct GlobalVar[T: Copyable & Deinitable, //, link: StaticString]:
+    @staticmethod
+    def _raw() -> Pointer[Self.T, MutUntrackedOrigin]:
+        var owner = _bindgen_dylib()
+        if case .some(ptr) = owner[].get_symbol[Self.T](StringSpan(Self.link)):
+            return ptr
+        abort(t"bindgen: missing C global symbol '{Self.link}' in dynamic library '{_BINDGEN_LIB_NAME}'")
+
+    @staticmethod
+    def ptr() -> Pointer[Self.T, MutUntrackedOrigin]:
+        return Self._raw()
+
+    @staticmethod
+    def load() -> Self.T:
+        return Self._raw()[].copy()
+
+    @staticmethod
+    def store(value: Self.T):
+        var p = Self._raw()
+        p[] = value.copy()
+
+struct GlobalConst[T: Copyable & Deinitable, //, link: StaticString]:
+    @staticmethod
+    def _raw() -> Pointer[Self.T, ImmUntrackedOrigin]:
+        var owner = _bindgen_dylib().as_imm()
+        if case .some(ptr) = owner[].get_symbol[Self.T](StringSpan(Self.link)):
+            return ptr
+        abort(t"bindgen: missing C global symbol '{Self.link}' in dynamic library '{_BINDGEN_LIB_NAME}'")
+
+    @staticmethod
+    def ptr() -> Pointer[Self.T, ImmUntrackedOrigin]:
+        return Self._raw()
+
+    @staticmethod
+    def load() -> Self.T:
+        return Self._raw()[].copy()"""
+comptime _VARIADIC_HELPERS = """def _bindgen_check_vararg[T: AnyType]():
+    # Derive the address-space spelling from this SDK's generic pointer.
+    comptime name = reflect[T].name[qualified_builtins=True]()
+    comptime sample = reflect[Pointer[Int, MutUntrackedOrigin]].name[qualified_builtins=True]()
+    comptime prefix = sample[byte = :sample.find("[").value()+1]
+    comptime suffix = sample[byte = sample.rfind(",").value():]
+    comptime optional = reflect[Optional[Int]].name[qualified_builtins=True]()
+    comptime maybe = optional[byte = :optional.find("[").value()+1]
+    comptime pointer = name.startswith(prefix) and name.endswith(suffix)
+    comptime nullable_pointer = name.startswith(String(maybe)+String(prefix)) and name.endswith(String(suffix)+"]")
+    comptime assert (
+        T == c_int or T == c_uint or T == c_long or T == c_ulong
+        or T == c_long_long or T == c_ulong_long or T == c_double
+        or T == Bool or T == Int8 or T == UInt8 or T == Int16 or T == UInt16 or T == Float32
+        or ((pointer or nullable_pointer) and conforms_to(T, RegisterPassable))
+    ), "C vararg must be a C scalar, a type promoted by C, or a generic pointer; convert strings with as_c_string_span"
+"""
 
 
 def escape_mojo_string(value: String) -> String:

@@ -24,8 +24,12 @@ def mojo_ident(name: String, fallback: String = "field") -> String:
             result += "_"
         result += String(cp) if alnum or code == 95 else "_"
         first = False
-    comptime reserved = " def struct fn var let inout out mut ref copy owned deinit self Self import from as pass return raise raises try except finally with if elif else for while break continue and or not is in del alias comptime True False None imm read thin abi match case where std "
-    if String(" " + result + " ") in reserved:
+    comptime reserved = " def struct fn var let inout out mut ref copy owned deinit self Self import from as pass return raise raises try except finally with if elif else for while break continue and or not is in del alias comptime True False None imm read thin abi match case where std guard lambda enum union "
+    # Preserve distinct spellings for guard, guard_, guard__, etc.
+    var base = result.rstrip("_")
+    if (base == "guard" or base == "lambda" or base == "enum" or base == "union") or String(
+        " " + result + " "
+    ) in reserved:
         result += "_"
     return result^
 
