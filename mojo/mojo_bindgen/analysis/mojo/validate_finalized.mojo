@@ -124,7 +124,7 @@ def validate_finalized_mojo_module(module: MojoModule, required: ModuleDependenc
         match decl:
             case .alias_decl(v):
                 name = v.name.copy()
-                emits_name = Bool(v.type_value) or Bool(v.const_value)
+                emits_name = v.kind == AliasKind.UNION_LAYOUT or Bool(v.type_value) or Bool(v.const_value)
                 if v.kind == AliasKind.CALLBACK_SIGNATURE and not v.type_value:
                     raise Error("callback alias has no signature: " + v.name)
                 if v.type_value:

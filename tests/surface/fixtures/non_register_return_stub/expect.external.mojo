@@ -13,5 +13,5 @@ struct nrr_payload(Copyable, Movable):
     var values: Array[int32_t, 2]
 
 @extern("nrr_build")
-def nrr_build() abi("C") -> nrr_payload:
+def nrr_build() abi(.c) -> nrr_payload:
     ...

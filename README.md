@@ -298,7 +298,7 @@ Licensed under the **MIT License**. See [LICENSE](LICENSE).
 
 Contributing: [CONTRIBUTING.md](CONTRIBUTING.md).
 
-### ABI diagnostics
+## ABI diagnostics
 
 Use `--report report.json` for the mapped declaration count, ABI issue count
 and combined frontend and ABI diagnostics. `--strict-abi` exits with status 1
