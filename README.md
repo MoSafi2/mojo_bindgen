@@ -146,7 +146,9 @@ Current support includes:
   synthesized getter and setter methods.
 - **Unions:** eligible unions map to `UnsafeUnion[...]`; unions that cannot
   be represented safely fall back to opaque `Array[...]` storage with
-  diagnostics to preserve layout.
+  diagnostics to preserve layout. On x86-64 Linux, fixed direct calls also
+  accept and return natural four-byte unions with exactly an int followed
+  by a float. Other by-value unions and dynamic union calls remain stubs.
 - **Opaque and difficult layouts:** incomplete records, packed layouts, and
   alignment-sensitive record storages are preserved conservatively as opaque byte
   storage when a faithful typed layout is not possible.

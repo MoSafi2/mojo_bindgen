@@ -195,11 +195,11 @@ struct UnitDeclMapper(Movable):
         elif (
             not v.is_variadic
             and self.session.options.linking == LinkMode.EXTERNAL_CALL
-            and self.c_abi.memory_return_eligible(v)
+            and self.c_abi.needs_extern(v)
         ):
             kind = FunctionKind.EXTERN_DECLARATION
         if kind == FunctionKind.WRAPPER or kind == FunctionKind.EXTERN_DECLARATION:
-            var reason = self.c_abi.signature_reason(v)
+            var reason = self.c_abi.signature_reason(v, kind == FunctionKind.EXTERN_DECLARATION)
             if reason:
                 kind = FunctionKind.ABI_STUB
                 notes.append(stub_note(reason.value() + "; callable binding omitted"))

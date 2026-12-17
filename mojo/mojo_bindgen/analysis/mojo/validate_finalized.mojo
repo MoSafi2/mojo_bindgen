@@ -52,6 +52,20 @@ def _expr(expr: MojoConstExpr) raises:
             pass
 
 
+def _scalar_union(t: MojoType) -> Bool:
+    if case .parametric_type(v) = t:
+        if v.base != ParametricBase.UNSAFE_UNION or len(v.args) != 2:
+            return False
+        for i in range(2):
+            if case .type_arg(a) = v.args[i]:
+                if case .builtin_type(b) = a.type[]:
+                    if b.name == (MojoBuiltin.C_INT if i == 0 else MojoBuiltin.C_FLOAT):
+                        continue
+            return False
+        return True
+    return False
+
+
 def _extern_type(t: MojoType, state: _PolicyState, mut active: Set[String]) raises -> Bool:
     match t:
         case .opaque_storage_type(_):
@@ -75,6 +89,8 @@ def _extern_type(t: MojoType, state: _PolicyState, mut active: Set[String]) rais
                 ref alias = state.aliases[v.name]
                 if alias.kind == AliasKind.CALLBACK_SIGNATURE:
                     result = True
+                elif alias.kind == AliasKind.UNION_LAYOUT and alias.type_value:
+                    result = _scalar_union(alias.type_value.value()[])
                 elif alias.kind == AliasKind.TYPE_ALIAS and alias.type_value:
                     result = _extern_type(alias.type_value.value()[], state, active)
             elif v.name in state.structs:
@@ -124,7 +140,9 @@ def validate_finalized_mojo_module(module: MojoModule, required: ModuleDependenc
         match decl:
             case .alias_decl(v):
                 name = v.name.copy()
-                emits_name = v.kind == AliasKind.UNION_LAYOUT or Bool(v.type_value) or Bool(v.const_value)
+                emits_name = (
+                    v.kind == AliasKind.UNION_LAYOUT or Bool(v.type_value) or Bool(v.const_value)
+                )
                 if v.kind == AliasKind.CALLBACK_SIGNATURE and not v.type_value:
                     raise Error("callback alias has no signature: " + v.name)
                 if v.type_value:

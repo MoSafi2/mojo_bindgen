@@ -149,7 +149,7 @@ def test_memory_return_eligibility_is_conservative() raises:
         var owner = ArcPointer(unit^)
         var queries = CABIQueries(ArcPointer(build_analysis_context(owner)))
         if case .function(f) = owner[].decls[1]:
-            assert_false(queries.memory_return_eligible(f))
+            assert_false(queries.needs_extern(f))
 
 
 def test_printer_rejects_unfinalized_or_corrupted_modules() raises:
