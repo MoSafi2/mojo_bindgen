@@ -1,3 +1,4 @@
+from std.collections import Set
 from ..facts.parameter_types import parameter_type
 from ..calling_convention import require_c_calling_convention
 from std.memory import ArcPointer
@@ -28,13 +29,13 @@ struct MappingSession(Copyable, Movable):
 
 struct UnitDeclMapper(Movable):
     var session: MappingSession
-    var emitted_const_names: Dict[String, Bool]
+    var emitted_const_names: Set[String]
     var c_abi: CABIQueries
 
     def __init__(out self, var session: MappingSession):
         self.c_abi = CABIQueries(session.struct_context.facts.copy())
         self.session = session^
-        self.emitted_const_names = Dict[String, Bool]()
+        self.emitted_const_names = Set[String]()
 
     def map_decl(mut self, decl: Decl) raises -> List[MojoDecl]:
         var out = List[MojoDecl]()
@@ -100,11 +101,11 @@ struct UnitDeclMapper(Movable):
                             )
                         )
                     )
-                self.emitted_const_names[name] = True
+                self.emitted_const_names.add(name.copy())
                 for member in v.enumerants:
-                    self.emitted_const_names[mojo_ident(member.name)] = True
+                    self.emitted_const_names.add(mojo_ident(member.name))
                 for alias in v.alias_names:
-                    self.emitted_const_names[mojo_ident(alias)] = True
+                    self.emitted_const_names.add(mojo_ident(alias))
             case .function(v):
                 out.append(MojoDecl.function_decl(self._function(v)))
             case .global_var(v):
@@ -166,7 +167,7 @@ struct UnitDeclMapper(Movable):
         ) and self.session.const_expr_mapper.supported(v.expr[]):
             var value = self.session.const_expr_mapper.run(v.expr[])
             var typed = typed_const_value(value, v.type[], self.session.type_mapper)
-            self.emitted_const_names[name] = True
+            self.emitted_const_names.add(name.copy())
             return AliasDecl(
                 name, AliasKind.CONST_VALUE, const_value=ArcPointer(typed^), doc=v.doc.copy()
             )
@@ -204,7 +205,7 @@ struct UnitDeclMapper(Movable):
                 notes.append(stub_note(reason.value() + "; callable binding omitted"))
         var params = List[MojoParam]()
         for i in range(len(v.params)):
-            var p = v.params[i].copy()
+            ref p = v.params[i]
             var fallback = String("a" + String(i))
             var name = mojo_ident(p.name, fallback) if p.name.byte_length() else fallback.copy()
             params.append(

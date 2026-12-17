@@ -22,7 +22,7 @@ struct AnalysisContext(Copyable, Movable):
 
 
 def build_analysis_context(unit: ArcPointer[Unit]) raises -> AnalysisContext:
-    _ = ValidateIRPass().run(unit.ptr()[])
+    ValidateIRPass().check(unit.ptr()[])
     var indexes = build_decl_indexes(unit.ptr()[])
     var queries = TargetQueries(unit.ptr()[].target_abi.copy())
     var layouts = Dict[String, RecordLayoutFacts]()

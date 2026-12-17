@@ -27,6 +27,12 @@ struct NormalizedAnalysis(Copyable, Movable):
     var normalized_unit: ArcPointer[Unit]
     var mojo_module: MojoModule
 
+    def unpack(deinit self) -> Tuple[ArcPointer[Unit], MojoModule]:
+        return (self.normalized_unit^, self.mojo_module^)
+
+    def take_module(deinit self) -> MojoModule:
+        return self.mojo_module^
+
 
 struct AnalysisOrchestrator(Copyable, Movable):
     var options: MojoEmitOptions
@@ -35,11 +41,12 @@ struct AnalysisOrchestrator(Copyable, Movable):
         self.options = options^
 
     def normalize_cir(self, unit: Unit) raises -> Unit:
-        var validated = ValidateIRPass().run(unit)
-        var stubs = SignatureRecordStubPass().run(validated)
+        ValidateIRPass().check(unit)
+        var stubs = SignatureRecordStubPass().run(unit)
         var canonical = CIRCanonicalizer().canonicalize(stubs.unit)
-        var revalidated = ValidateIRPass().run(canonical)
-        return ValidateReferencesPass().run(revalidated)
+        ValidateIRPass().check(canonical)
+        ValidateReferencesPass().check(canonical)
+        return canonical^
 
     def map_normalized(
         self, unit: ArcPointer[Unit], var context: Optional[ArcPointer[AnalysisContext]] = {}
@@ -51,11 +58,9 @@ struct AnalysisOrchestrator(Copyable, Movable):
 
     def analyze_pipeline(self, unit: Unit) raises -> AnalysisArtifacts:
         var raw = ArcPointer(unit.copy())
-        var validated = ArcPointer(ValidateIRPass().run(unit))
-        var stubs = SignatureRecordStubPass().run(validated.ptr()[])
-        var canonical = CIRCanonicalizer().canonicalize(stubs.unit)
-        var checked = ValidateIRPass().run(canonical)
-        var normalized = ArcPointer(ValidateReferencesPass().run(checked))
+        var normalized = ArcPointer(self.normalize_cir(unit))
+        # Validation is read-only. Only the debug API needs an independent snapshot.
+        var validated = ArcPointer(unit.copy())
         var context = ArcPointer(build_analysis_context(normalized))
         var mapped = self.map_normalized(normalized, context.copy())
         var final = self.finalize(mapped)
@@ -63,7 +68,7 @@ struct AnalysisOrchestrator(Copyable, Movable):
 
     def analyze(self, unit: Unit) raises -> MojoModule:
         var result = self.analyze_normalized(unit)
-        return result.mojo_module.copy()
+        return result^.take_module()
 
     def analyze_normalized(self, unit: Unit) raises -> NormalizedAnalysis:
         var normalized = ArcPointer(self.normalize_cir(unit))

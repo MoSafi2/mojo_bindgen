@@ -1,3 +1,4 @@
+from std.collections import Set
 from ...ir import *
 from ..traversal import iter_decl_referenced_types
 from ..type_walk import iter_type_nodes, TypeWalkOptions
@@ -70,14 +71,14 @@ def _target_id(t: CType) -> Optional[String]:
 
 
 def classify_aliases(unit: Unit) -> AliasClassification:
-    var local = Dict[String, Bool]()
+    var local = Set[String]()
     var aliases = Dict[String, AliasInfo]()
     var external = Dict[String, AliasInfo]()
     var refs = Dict[String, TypeRef]()
     for decl in unit.decls:
         match decl:
             case .typedef(v):
-                local[v.decl_id] = True
+                local.add(v.decl_id.copy())
                 var category = AliasClass.TYPEDEF
                 var target = _target(v.aliased.ptr()[])
                 if not target:

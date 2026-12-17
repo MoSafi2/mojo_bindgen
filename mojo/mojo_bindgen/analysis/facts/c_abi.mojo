@@ -1,4 +1,5 @@
 """Conservative source-shape checks for Mojo 1.3 memory-only C returns."""
+from std.collections import Set
 from std.memory import ArcPointer
 from ...ir import *
 from .context import AnalysisContext
@@ -18,12 +19,12 @@ struct CABITypeFacts(Copyable, Movable):
 struct CABIQueries(Movable):
     var context: ArcPointer[AnalysisContext]
     var records: Dict[String, CABITypeFacts]
-    var active: Dict[String, Bool]
+    var active: Set[String]
 
     def __init__(out self, var context: ArcPointer[AnalysisContext]):
         self.context = context^
         self.records = Dict[String, CABITypeFacts]()
-        self.active = Dict[String, Bool]()
+        self.active = Set[String]()
 
     def type(mut self, t: CType) raises -> CABITypeFacts:
         match t:
@@ -153,13 +154,13 @@ struct CABIQueries(Movable):
             or layout.size_bytes <= 0
         ):
             return CABITypeFacts(False, False)
-        self.active[id] = True
+        self.active.add(id.copy())
         var result = CABITypeFacts(True, False)
         for field in context[].indexes.records_by_decl_id[id].fields:
             var facts = self.type(field.type[])
             result.eligible = result.eligible and facts.eligible
             result.contains_array = result.contains_array or facts.contains_array
-        _ = self.active.pop(id)
+        self.active.remove(id)
         self.records[id] = result.copy()
         return result^
 

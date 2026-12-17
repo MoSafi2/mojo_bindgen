@@ -1,3 +1,4 @@
+from std.collections import Set
 from ...ir import *
 from ..traversal import iter_decl_referenced_types
 from ..type_walk import iter_type_nodes, TypeWalkOptions
@@ -9,14 +10,18 @@ struct ValidateReferencesPass:
         pass
 
     def run(self, unit: Unit) raises -> Unit:
-        var structs = Dict[String, Bool]()
-        var enums = Dict[String, Bool]()
+        self.check(unit)
+        return unit.copy()
+
+    def check(self, unit: Unit) raises:
+        var structs = Set[String]()
+        var enums = Set[String]()
         for decl in unit.decls:
             match decl:
                 case .struct_decl(v):
-                    structs[v.decl_id] = True
+                    structs.add(v.decl_id.copy())
                 case .enum_decl(v):
-                    enums[v.decl_id] = True
+                    enums.add(v.decl_id.copy())
                 case _:
                     pass
         for decl in unit.decls:
@@ -46,4 +51,3 @@ struct ValidateReferencesPass:
                                 )
                         case _:
                             pass
-        return unit.copy()

@@ -1403,6 +1403,15 @@ struct Unit(Copyable, Equatable, Movable):
         self.decls = decls^
         self.diagnostics = diagnostics^
 
+    def empty_like(self) -> Self:
+        return Self(
+            self.source_header.copy(),
+            self.library.copy(),
+            self.link_name.copy(),
+            self.target_abi.copy(),
+            diagnostics=self.diagnostics.copy(),
+        )
+
 
 struct PrimitiveDType(Copyable, Equatable, Movable):
     var kind: PrimitiveKind

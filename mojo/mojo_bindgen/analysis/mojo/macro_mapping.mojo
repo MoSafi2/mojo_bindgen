@@ -1,3 +1,4 @@
+from std.collections import Set
 from std.memory import ArcPointer
 from ...ir import *
 from ..common import mojo_ident, quoted
@@ -7,7 +8,7 @@ from .const_value_mapping import typed_const_value
 from .mapping_support import mapping_note, stub_note
 
 
-def _blocker(expr: CConstExpr, emitted: Dict[String, Bool]) -> Optional[String]:
+def _blocker(expr: CConstExpr, emitted: Set[String]) -> Optional[String]:
     match expr:
         case .c_null_ptr_literal(_):
             return String("null pointer macro is not emitted directly")
@@ -52,7 +53,7 @@ struct MacroMapper(Copyable, Movable):
     var const_expr_mapper: MapConstExprPass
     var type_mapper: MapTypePass
 
-    def map(self, decl: MacroDecl, mut emitted: Dict[String, Bool]) raises -> Optional[AliasDecl]:
+    def map(self, decl: MacroDecl, mut emitted: Set[String]) raises -> Optional[AliasDecl]:
         if decl.kind == MacroDeclKind.empty:
             return {}
         var name = mojo_ident(decl.name)
@@ -76,7 +77,7 @@ struct MacroMapper(Copyable, Movable):
             ) and self.const_expr_mapper.supported(decl.expr.value()[]):
                 var value = self.const_expr_mapper.run(decl.expr.value().ptr()[])
                 var typed = typed_const_value(value, decl.type.value().ptr()[], self.type_mapper)
-                emitted[name] = True
+                emitted.add(name.copy())
                 return AliasDecl(
                     name^,
                     AliasKind.MACRO_VALUE,
