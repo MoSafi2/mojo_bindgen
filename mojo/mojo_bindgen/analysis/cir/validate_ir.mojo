@@ -16,13 +16,18 @@ struct ValidateIRPass:
         pass
 
     def run(self, unit: Unit) raises -> Unit:
-        var ids = Dict[String, Decl]()
-        for decl in unit.decls:
+        self.check(unit)
+        return unit.copy()
+
+    def check(self, unit: Unit) raises:
+        var ids = Dict[String, Int]()
+        for index in range(len(unit.decls)):
+            ref decl = unit.decls[index]
             var key = decl_id(decl)
-            if key:
-                if key.value() in ids and not equal(decl, ids[key.value()]):
-                    raise Error("duplicate decl_id " + quoted(key.value()) + " in Unit")
-                ids[key.value()] = decl.copy()
+            if case .some(id) = key:
+                if id in ids and not equal(decl, unit.decls[ids[id]]):
+                    raise Error("duplicate decl_id " + quoted(id) + " in Unit")
+                ids[id] = index
             match decl:
                 case .function(v):
                     require_c_calling_convention(v.calling_convention)
@@ -65,4 +70,3 @@ struct ValidateIRPass:
                             continue
                     if not key.byte_length():
                         raise Error(tag + " " + quoted(name) + " is missing decl_id")
-        return unit.copy()

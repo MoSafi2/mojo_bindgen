@@ -33,3 +33,12 @@ job uses the artifact built by CI from the tag.
 The CI workflow runs on PRs into main and pushes to `integration/**`. To run
 the full matrix on a selected branch after the workflow lands on main, use
 `gh workflow run ci.yml --ref BRANCH` or Run workflow in GitHub Actions.
+
+## Local performance checks
+
+After building and installing the example workspace, use
+`pixi run --locked bash scripts/benchmark.sh` to collect CSV measurements for
+SQLite, Cairo, libpng, zlib and the stress corpus. Optional arguments select
+the generator executable and repetition count. Compare medians on an idle
+machine with identical headers. Peak RSS is sampled from Linux procfs and
+can underestimate very short runs. Investigate repeatable regressions over 5%.

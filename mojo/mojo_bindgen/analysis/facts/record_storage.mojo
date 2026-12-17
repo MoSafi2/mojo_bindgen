@@ -1,3 +1,4 @@
+from std.collections import Set
 from .representation import contains_storage, target_layout, storage_type, RepresentationKind
 from .type_layout import peel_layout_wrappers, type_layout
 from std.memory import ArcPointer
@@ -186,7 +187,7 @@ struct RecordStorageAnalyzer(Movable):
         self._by_value_cache = Dict[String, ByValueEmbeddingDecision]()
 
     def _by_value(
-        mut self, key: String, mut active: Dict[String, Bool]
+        mut self, key: String, mut active: Set[String]
     ) raises -> ByValueEmbeddingDecision:
         if key in self._by_value_cache:
             return self._by_value_cache[key].copy()
@@ -205,18 +206,18 @@ struct RecordStorageAnalyzer(Movable):
             elif len(facts.layout_problems):
                 decision = _failure(facts.layout_problems[0])
             else:
-                active[key] = True
+                active.add(key.copy())
                 decision = self._fields(decl, facts, active)
                 if decision.valid:
                     var bitfields = self._bitfields(facts)
                     if not bitfields.valid:
                         decision = bitfields^
-                _ = active.pop(key)
+                active.remove(key)
         self._by_value_cache[key] = decision.copy()
         return decision^
 
     def _fields(
-        mut self, decl: Struct, facts: RecordLayoutFacts, mut active: Dict[String, Bool]
+        mut self, decl: Struct, facts: RecordLayoutFacts, mut active: Set[String]
     ) raises -> ByValueEmbeddingDecision:
         var result = ByValueEmbeddingDecision(True)
         for f in facts.plain_fields:
@@ -328,23 +329,23 @@ struct RecordStorageAnalyzer(Movable):
         return ByValueEmbeddingDecision(True)
 
     def _reaches_active(
-        self, key: String, active: Dict[String, Bool], mut seen: Dict[String, Bool]
+        self, key: String, active: Set[String], mut seen: Set[String]
     ) raises -> Bool:
         if key in active:
             return True
         if key in seen or key not in self.records_by_decl_id:
             return False
-        seen[key] = True
+        seen.add(key.copy())
         for field in self.records_by_decl_id[key].fields:
             for child in embedded_struct_refs(field.type[]):
                 if self._reaches_active(child.decl_id, active, seen):
                     return True
         return False
 
-    def _opaque_embedding(mut self, key: String, active: Dict[String, Bool]) raises -> Bool:
+    def _opaque_embedding(mut self, key: String, active: Set[String]) raises -> Bool:
         if key not in self.records_by_decl_id:
             return False
-        var seen = Dict[String, Bool]()
+        var seen = Set[String]()
         if self._reaches_active(key, active, seen):
             return False
         var record = self.records_by_decl_id[key].copy()
@@ -449,7 +450,7 @@ struct RecordStorageAnalyzer(Movable):
             decision = _failure(layout.layout_problems[0])
             reasons = layout.layout_problems.copy()
         else:
-            var active = Dict[String, Bool]()
+            var active = Set[String]()
             decision = self._by_value(record.decl_id, active)
             if not decision.valid:
                 kind = RecordStorageKind.OPAQUE_STORAGE

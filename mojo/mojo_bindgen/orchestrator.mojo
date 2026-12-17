@@ -15,6 +15,15 @@ struct BackendResult(Copyable, Movable):
     var layout_test_source: Optional[String]
     var abi_diagnostics: List[IRDiagnostic]
 
+    def with_source(deinit self, var unit: Unit) -> BindgenResult:
+        return BindgenResult(
+            unit^,
+            self.mojo_module^,
+            self.bindings_source^,
+            self.layout_test_source^,
+            self.abi_diagnostics^,
+        )
+
 
 @fieldwise_init
 struct ABIError(Movable):
@@ -86,9 +95,8 @@ def generate_from_unit(
         layout = render_layout_test_module(
             analysis.normalized_unit.ptr()[], analysis.mojo_module, layout_module_name.value()
         )
-    return BackendResult(
-        analysis.normalized_unit.copy(), analysis.mojo_module.copy(), source^, layout^, issues^
-    )
+    var normalized, module = analysis^.unpack()
+    return BackendResult(normalized^, module^, source^, layout^, issues^)
 
 
 from .parsing.parser import ClangParser
@@ -209,13 +217,7 @@ struct BindgenOrchestrator(Copyable, Movable):
                 self.options.output.value() if self.options.output else self.options.header
             )
         var result = generate_from_unit(unit, self.options.emit_options, module_name)
-        return BindgenResult(
-            unit^,
-            result.mojo_module.copy(),
-            result.bindings_source.copy(),
-            result.layout_test_source.copy(),
-            result.abi_diagnostics.copy(),
-        )
+        return result^.with_source(unit^)
 
 
 def bindgen(options: BindgenOptions) raises -> BindgenResult:

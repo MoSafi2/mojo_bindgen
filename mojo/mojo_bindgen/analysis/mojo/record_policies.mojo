@@ -1,3 +1,4 @@
+from std.collections import Set
 from ...ir import *
 from ..traversal import validate_mojo_module
 
@@ -58,17 +59,17 @@ struct _PolicyState(Movable):
     var structs: Dict[String, StructDecl]
     var aliases: Dict[String, AliasDecl]
     var passabilities: Dict[String, MojoPassability]
-    var computing_pass: Dict[String, Bool]
+    var computing_pass: Set[String]
     var transfers: Dict[String, TransferTraits]
-    var computing_transfer: Dict[String, Bool]
+    var computing_transfer: Set[String]
 
     def __init__(out self, module: MojoModule):
         self.structs = Dict[String, StructDecl]()
         self.aliases = Dict[String, AliasDecl]()
         self.passabilities = Dict[String, MojoPassability]()
-        self.computing_pass = Dict[String, Bool]()
+        self.computing_pass = Set[String]()
         self.transfers = Dict[String, TransferTraits]()
-        self.computing_transfer = Dict[String, Bool]()
+        self.computing_transfer = Set[String]()
         for d in module.decls:
             match d:
                 case .struct_decl(v):
@@ -124,7 +125,7 @@ struct _PolicyState(Movable):
             and not decl.flexible_tail
             and not has_atomic_storage(decl)
         ):
-            self.computing_pass[name] = True
+            self.computing_pass.add(name.copy())
             result = MojoPassability.TRIVIAL_REGISTER_PASSABLE
             for m in decl.members:
                 var p = MojoPassability.TRIVIAL_REGISTER_PASSABLE
@@ -144,7 +145,7 @@ struct _PolicyState(Movable):
                     and result == MojoPassability.TRIVIAL_REGISTER_PASSABLE
                 ):
                     result = MojoPassability.REGISTER_PASSABLE
-            _ = self.computing_pass.pop(name)
+            self.computing_pass.remove(name)
         self.passabilities[name] = result
         return result
 
@@ -201,7 +202,7 @@ struct _PolicyState(Movable):
         if decl.flexible_tail or has_atomic_storage(decl):
             result = TransferTraits(False, False)
         elif decl.kind == StructKind.PLAIN and not has_opaque_storage(decl):
-            self.computing_transfer[name] = True
+            self.computing_transfer.add(name.copy())
             for m in decl.members:
                 var traits = TransferTraits(True, True)
                 match m:
@@ -213,7 +214,7 @@ struct _PolicyState(Movable):
                         pass
                 result.copyable = result.copyable and traits.copyable
                 result.movable = result.movable and traits.movable
-            _ = self.computing_transfer.pop(name)
+            self.computing_transfer.remove(name)
         self.transfers[name] = result.copy()
         return result^
 

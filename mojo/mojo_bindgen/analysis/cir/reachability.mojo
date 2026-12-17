@@ -1,3 +1,4 @@
+from std.collections import Set
 from ..common import sort_strings
 from ...ir import *
 from ..traversal import iter_decl_types, iter_decl_const_exprs, iter_const_expr_types
@@ -34,11 +35,11 @@ struct SignatureRecordStubPass:
     def run(
         self, unit: Unit, options: SignatureRecordStubOptions = SignatureRecordStubOptions()
     ) raises -> SignatureRecordStubResult:
-        var existing = Dict[String, Bool]()
+        var existing = Set[String]()
         for decl in unit.decls:
             match decl:
                 case .struct_decl(v):
-                    existing[v.decl_id] = True
+                    existing.add(v.decl_id.copy())
                 case _:
                     pass
         var refs = Dict[String, StructRef]()
@@ -70,8 +71,7 @@ struct SignatureRecordStubPass:
                             pass
         sort_strings(ids)
         var added = List[Struct]()
-        var output = unit.copy()
-        output.decls = List[Decl]()
+        var output = unit.empty_like()
         for key in ids:
             var v = refs[key].copy()
             var record = Struct(

@@ -1,4 +1,5 @@
 """Check contracts required by the source printer after target normalization."""
+from std.collections import Set
 from ...ir import *
 from ..traversal import validate_mojo_module
 from .record_policies import _PolicyState, _trivial_name
@@ -51,7 +52,7 @@ def _expr(expr: MojoConstExpr) raises:
             pass
 
 
-def _extern_type(t: MojoType, state: _PolicyState, mut active: Dict[String, Bool]) raises -> Bool:
+def _extern_type(t: MojoType, state: _PolicyState, mut active: Set[String]) raises -> Bool:
     match t:
         case .opaque_storage_type(_):
             return False
@@ -68,7 +69,7 @@ def _extern_type(t: MojoType, state: _PolicyState, mut active: Dict[String, Bool
                 return True
             if v.name in active:
                 return False
-            active[v.name] = True
+            active.add(v.name.copy())
             var result = False
             if v.name in state.aliases:
                 ref alias = state.aliases[v.name]
@@ -91,22 +92,22 @@ def _extern_type(t: MojoType, state: _PolicyState, mut active: Dict[String, Bool
                             _
                         ) | .bitfield_group_member(_):
                             result = False
-            _ = active.pop(v.name)
+            active.remove(v.name)
             return result
 
 
 def _dependencies(actual: ModuleDependencies, required: ModuleDependencies) raises:
-    var imports = Dict[String, Bool]()
+    var imports = Set[String]()
     for item in actual.imports:
         for name in item.names:
-            imports[item.module + ":" + name] = True
+            imports.add(item.module + ":" + name)
     for item in required.imports:
         for name in item.names:
             if item.module + ":" + name not in imports:
                 raise Error("missing finalized import: " + item.module + "." + name)
-    var supports = Dict[String, Bool]()
+    var supports = Set[String]()
     for item in actual.support_decls:
-        supports[item.kind.value()] = True
+        supports.add(item.kind.value())
     for item in required.support_decls:
         if item.kind.value() not in supports:
             raise Error("missing finalized support declaration: " + item.kind.value())
@@ -116,7 +117,7 @@ def validate_finalized_mojo_module(module: MojoModule, required: ModuleDependenc
     validate_mojo_module(module)
     _dependencies(module.dependencies, required)
     var state = _PolicyState(module)
-    var names = Dict[String, Bool]()
+    var names = Set[String]()
     for decl in module.decls:
         var name: String
         var emits_name = True
@@ -195,7 +196,7 @@ def validate_finalized_mojo_module(module: MojoModule, required: ModuleDependenc
                         raise Error(
                             "external declaration requires fixed direct C linking: " + v.name
                         )
-                    var active = Dict[String, Bool]()
+                    var active = Set[String]()
                     if not _extern_type(v.return_type[], state, active):
                         raise Error("external declaration has an ineligible return: " + v.name)
                     for param in v.params:
@@ -212,4 +213,4 @@ def validate_finalized_mojo_module(module: MojoModule, required: ModuleDependenc
         if emits_name:
             if name in names:
                 raise Error("duplicate finalized declaration: " + name)
-            names[name] = True
+            names.add(name.copy())
