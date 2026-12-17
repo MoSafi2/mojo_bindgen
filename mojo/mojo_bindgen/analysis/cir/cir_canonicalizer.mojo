@@ -1,4 +1,3 @@
-from std.collections import Set
 from ...ir import *
 from ..common import mojo_ident
 from ._rewrite import EnumResolution, rewrite_decl
@@ -50,18 +49,10 @@ struct CIRCanonicalizer:
                     decls.append(d.copy())
         for v in records.values():
             decls.append(Decl.struct_decl(v.copy()))
-        # Prefer an explicit prototype over an earlier unprototyped declaration.
-        var prototypes = Set[String]()
-        for d in decls:
-            if case .function(v) = d:
-                if v.has_prototype:
-                    prototypes.add(v.link_name.copy())
         var functions = Dict[String, List[Int]]()
         var filtered = List[Decl]()
         for d in decls:
             if case .function(v) = d:
-                if not v.has_prototype and v.link_name in prototypes:
-                    continue
                 var duplicate = False
                 if v.link_name not in functions:
                     functions[v.link_name] = List[Int]()

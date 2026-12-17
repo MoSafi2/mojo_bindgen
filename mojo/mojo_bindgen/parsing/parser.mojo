@@ -1,8 +1,9 @@
 """Native header-to-CIR facade; each run owns an independent parse context."""
-from clang.cindex import CursorKind, Cursor
+from std.collections import Set
+from clang.cindex import CursorKind, Cursor, TypeKind
 from ..ir import Unit, Decl
 from .frontend import ClangFrontend, default_system_compile_args, collect_diagnostics, walk
-from .registry import RecordRegistry, is_record
+from .registry import RecordRegistry, is_record, decl_id
 from .lowering.const_expr import ConstExprParser
 from .lowering.macro_fallback import ClangMacroFallback
 from .lowering.decl_lowering import lower_decl, lower_macro
@@ -61,7 +62,21 @@ struct ClangParser(Copyable, Movable):
         var marker = 0
         # Copy the cursor list before mutably borrowing the construction context.
         var top_level = registry.top_level.copy()
+        # Select a real prototype before validating duplicate declaration IDs.
+        var prototypes = Set[String]()
         for cursor in top_level:
+            if (
+                cursor.kind() == CursorKind.FUNCTION_DECL
+                and cursor.type().kind() == TypeKind.FUNCTION_PROTO
+            ):
+                prototypes.add(decl_id(cursor))
+        for cursor in top_level:
+            if (
+                cursor.kind() == CursorKind.FUNCTION_DECL
+                and cursor.type().kind() == TypeKind.FUNCTION_NO_PROTO
+                and decl_id(cursor) in prototypes
+            ):
+                continue
             var lowered = lower_decl(registry, parser, cursor)
             if not len(lowered):
                 continue
