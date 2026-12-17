@@ -105,3 +105,26 @@ for opt in 0 3; do
     ./check
 done
 bash "$root/scripts/check_aggregates.sh" "$bg"
+cat >foreign.h <<'HEADER'
+typedef struct Details { int value; } Details;
+typedef Details *Handle;
+int internal_api(void);
+#define PRIVATE_FLAG 17
+HEADER
+cat >public.h <<'HEADER'
+#include "foreign.h"
+#define API_FLAG 42
+int use_handle(Handle value);
+int other_api(void);
+HEADER
+echo 'int extra_api(void);' >extra.h
+"$bg" public.h --public-header extra.h --header-scope public --blocklist other_api -o public.mojo
+grep -q '^def extra_api(' public.mojo
+grep -q '^def use_handle(' public.mojo
+grep -q '^comptime API_FLAG' public.mojo
+if grep -Eq 'internal_api|other_api|PRIVATE_FLAG' public.mojo; then exit 1; fi
+"$bg" public.h --allowlist use_handle --blocklist Details -o generated/__init__.mojo
+grep -q '^struct Details' generated/__init__.mojo
+grep -q '^def use_handle(' generated/__init__.mojo
+if grep -Eq 'internal_api|other_api|API_FLAG' generated/__init__.mojo; then exit 1; fi
+mojo precompile --Werror generated -o generated.mojoc

@@ -2,6 +2,7 @@
 from std.collections import Set
 from clang.cindex import CursorKind, Cursor, TypeKind
 from ..ir import Unit, Decl
+from ..analysis.selection import select_declarations
 from .frontend import ClangFrontend, default_system_compile_args, collect_diagnostics, walk
 from .registry import RecordRegistry, is_record, decl_id
 from .lowering.const_expr import ConstExprParser
@@ -33,7 +34,15 @@ struct ClangParser(Copyable, Movable):
         self.raise_on_error = raise_on_error
         self.clang_macro_fallback = clang_macro_fallback
 
-    def run(self) raises -> Unit:
+    def _public(self, cursor: Cursor) raises -> Bool:
+        var path = cursor.location().file_name()
+        return path == self.frontend.header or path in self.frontend.include_headers
+
+    def run(
+        self, public_only: Bool = False, allowlist: List[String] = [], blocklist: List[String] = []
+    ) raises -> Unit:
+        var public_ids = Set[String]()
+        var public_symbols = Set[String]()
         var tu = self.frontend.parse()
         var diagnostics = collect_diagnostics(tu)
         var errors = String()
@@ -65,6 +74,8 @@ struct ClangParser(Copyable, Movable):
         # Select a real prototype before validating duplicate declaration IDs.
         var prototypes = Set[String]()
         for cursor in top_level:
+            if public_only and self._public(cursor):
+                public_ids.add(decl_id(cursor))
             if (
                 cursor.kind() == CursorKind.FUNCTION_DECL
                 and cursor.type().kind() == TypeKind.FUNCTION_PROTO
@@ -80,6 +91,10 @@ struct ClangParser(Copyable, Movable):
             var lowered = lower_decl(registry, parser, cursor)
             if not len(lowered):
                 continue
+            if public_only and self._public(cursor):
+                for item in lowered:
+                    if case .const_decl(c) = item:
+                        public_symbols.add(c.name.copy())
             if is_record(cursor) and cursor.is_definition() and cursor.spelling():
                 while marker < len(registry.completed):
                     var key = registry.completed[marker].copy()
@@ -103,8 +118,10 @@ struct ClangParser(Copyable, Movable):
                 continue
             var macro = lower_macro(parser, cursor, fallback)
             if macro:
+                if public_only and self._public(cursor):
+                    public_symbols.add(cursor.spelling())
                 decls.append(Decl.macro_decl(macro.value().copy()))
-        return Unit(
+        var unit = Unit(
             self.frontend.header.copy(),
             self.library.copy(),
             self.link_name.copy(),
@@ -112,3 +129,8 @@ struct ClangParser(Copyable, Movable):
             decls^,
             registry.diagnostics.copy(),
         )
+        if public_only or len(allowlist) or len(blocklist):
+            return select_declarations(
+                unit, public_only, public_ids, public_symbols, allowlist, blocklist
+            )
+        return unit^

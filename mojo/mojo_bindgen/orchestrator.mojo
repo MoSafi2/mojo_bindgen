@@ -116,6 +116,9 @@ struct BindgenOptions(Copyable, Movable):
     var link_name: Optional[String]
     var compile_args: Optional[List[String]]
     var clang_options: Optional[ClangOptions]
+    var public_only: Bool
+    var allowlist: List[String]
+    var blocklist: List[String]
     var include_headers: List[String]
     var emit_options: MojoEmitOptions
     var layout_tests: Bool
@@ -130,6 +133,9 @@ struct BindgenOptions(Copyable, Movable):
         self.link_name = None
         self.compile_args = None
         self.clang_options = None
+        self.public_only = False
+        self.allowlist = List[String]()
+        self.blocklist = List[String]()
         self.include_headers = List[String]()
         self.emit_options = MojoEmitOptions()
         self.layout_tests = False
@@ -195,7 +201,7 @@ struct BindgenOrchestrator(Copyable, Movable):
             self.options.include_headers,
             self.options.clang_macro_fallback,
         )
-        return parser.run()
+        return parser.run(self.options.public_only, self.options.allowlist, self.options.blocklist)
 
     def dump_preprocessed(self) raises -> String:
         var frontend = ClangFrontend(
