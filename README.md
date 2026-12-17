@@ -57,12 +57,32 @@ The Conda package installs the module on the compiler import path. Use the
 exact compiler version that produced the module. See the [API guide](mojo/README.md)
 for libclang configuration and compilation.
 
+## Command line
+
+Run `mojo-bindgen --help` for every public option, accepted value and example.
+Use `--help-dev` for intermediate representations and Clang inspection.
+Bindings go to stdout by default. Diagnostics go to stderr. Use
+`--color=auto|always|never` for terminal styling. Auto mode respects
+`NO_COLOR` and redirected output. JSON and generated code stay plain.
+
+To validate a header without writing bindings, run
+
+```bash
+mojo-bindgen api.h --check --abi=strict --report report.json
+```
+
+`--check` supports reports and developer dumps. Omit `--output` and
+`--layout-tests` in this mode. Give each output a separate path. Use
+`--library-path` only with dynamic linking. Exit status 0 indicates success,
+1 indicates generation or policy failure, and 2 indicates invalid arguments.
+Use `-Werror` to fail on warnings.
+
 ## Quick start
 
 Generate bindings from a primary header:
 
 ```bash
-mojo-bindgen path/to/header.h -o bindings.mojo --link-mode external-call
+mojo-bindgen path/to/header.h -o bindings.mojo --link direct
 ```
 
 Pass common Clang inputs with structured flags:
@@ -75,19 +95,19 @@ mojo-bindgen include/mylib.h \
   -o mylib_bindings.mojo
 ```
 
-Add sibling public headers with repeated `--public-header`. The primary header
+Add sibling public headers with repeated `--header`. The primary header
 and public headers are included in an internal umbrella header. Transitive
 `#include` files are parsed by Clang and contribute declarations by default.
-Use `--header-scope public` to select declarations from the listed headers.
+Use `--scope public` to select declarations from the listed headers.
 
 ```bash
 mojo-bindgen include/mylib.h \
-  --public-header include/mylib_extra.h --header-scope public \
+  --header include/mylib_extra.h --scope public \
   -I ./include \
   -o mylib_bindings.mojo
 ```
 
-Repeat `--allowlist NAME` to select exact C names or `--blocklist NAME` to
+Repeat `--allow NAME` to select exact C names or `--block NAME` to
 exclude declarations. Blocking takes precedence when selecting roots.
 Required types and constants are retained even when blocked or declared
 in transitive headers. Selecting an enumerator retains its whole enum.
@@ -101,20 +121,20 @@ standard explicitly if your header requires one:
 mojo-bindgen include/mylib.h --std c99 -o mylib_bindings.mojo
 ```
 
-Use `--clang-arg` for raw Clang flags that do not have a structured option:
+Pass additional Clang flags after `--`. The generator forwards them in order.
 
 ```bash
-mojo-bindgen include/mylib.h --clang-arg=-fms-extensions -o mylib_bindings.mojo
+mojo-bindgen include/mylib.h -o mylib_bindings.mojo -- -fms-extensions
 ```
 
 ## Linking modes
 
 `mojo-bindgen` supports two output styles:
 
-- `external_call`
+- `direct`
   Direct FFI wrappers. Use this when the target library is linked at Mojo build
   time.
-- `owned_dl_handle`
+- `dynamic`
   Dynamic runtime symbol lookup via `OwnedDLHandle` for loading a
   shared library (`.so`, `.dylib`).
 
@@ -122,11 +142,11 @@ Examples:
 
 ```bash
 # default
-mojo-bindgen include/mylib.h --link-mode external-call -o mylib_bindings.mojo
+mojo-bindgen include/mylib.h --link direct -o mylib_bindings.mojo
 
 # runtime-loaded shared library
 mojo-bindgen include/mylib.h \
-  --link-mode owned-dl-handle \
+  --link dynamic \
   --library-path /usr/lib/libmylib.so \
   -o mylib_bindings_dl.mojo
 ```
@@ -138,8 +158,8 @@ headers and is practical today as a starting point for generating bindings.
 
 Current support includes:
 
-- **Parsing and mapping:** real C parsing through `libclang`, repeatable `--clang-arg`
-  support, and a structured IR pipeline rather than text-only generation.
+- **Parsing and mapping:** real C parsing through `libclang`, raw arguments after
+  `--`, and a structured IR pipeline.
 - **Primitive types:** scalar types, typedef chains, pointers with const-aware
   mutability, fixed arrays, incomplete-array decay cases, complex values,
   vector extension types, and representable atomics.
@@ -215,9 +235,9 @@ verify emitted layouts and symbols against your target toolchain.
 - **Linkage and compiler edge cases:** `inline`, compiler-specific linkage
   hints, and other extension-heavy cases can still require manual review and
   may lead to symbol mismatches at runtime.
-- **Public-header model:** the primary header and any `--public-header` values
+- **Public-header model:** the primary header and any `--header` values
   are included in an internal umbrella header. Transitive `#include` files are
-  visible to Clang in both scopes. Use `--header-scope all` (the default)
+  visible to Clang in both scopes. Use `--scope all` (the default)
   to include their declarations.
 
 ## Real-world examples
@@ -253,17 +273,16 @@ matrix.
 ### The generated module is empty or missing declarations
 
 `mojo-bindgen` parses the primary header plus any headers listed with
-`--public-header` through an internal umbrella header. If a thin wrapper only
+`--header` through an internal umbrella header. If a thin wrapper only
 includes another header whose declarations you care about, pass that included
-header with `--public-header` or use it as the primary header directly. Normal
+header with `--header` or use it as the primary header directly. Normal
 transitive `#include` files are also visible to Clang and may appear in output.
 
 ### Parsing fails on project headers
 
 Most parser failures are missing include paths, target flags, or defines. Add
 the same flags your C build uses with `-I` / `--include`, `-D` / `--define`,
-`-U` / `--undefine`, `--target`, `--sysroot`, `--std`, or repeated
-`--clang-arg`.
+`-U` / `--undefine`, `--target`, `--sysroot`, `--std`, or raw arguments after `--`.
 
 ### Debugging parser failures
 
@@ -311,10 +330,10 @@ Contributing: [CONTRIBUTING.md](CONTRIBUTING.md).
 ## ABI diagnostics
 
 Use `--report report.json` for the mapped declaration count, ABI issue count
-and combined frontend and ABI diagnostics. `--strict-abi` exits with status 1
+and combined frontend and ABI diagnostics. `--abi=strict` exits with status 1
 before writing bindings if an unsupported function, callback alias or global
 would be stubbed. Inline declarations without a stable symbol are exempt.
-`--no-warn-abi` silences ABI warnings while keeping explicit reports complete.
+`--abi=silent` silences ABI warnings while keeping explicit reports complete.
 The Mojo API exposes `abi_diagnostics` on both result types. Set
 `MojoEmitOptions(strict_abi=True)` to fail generation on these issues.
 The unused `ffi_origin` option has been removed.

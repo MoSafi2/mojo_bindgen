@@ -203,7 +203,7 @@ struct BindgenOrchestrator(Copyable, Movable):
         )
         return parser.run(self.options.public_only, self.options.allowlist, self.options.blocklist)
 
-    def dump_preprocessed(self) raises -> String:
+    def dump_preprocessed(self, *, quiet: Bool = False) raises -> String:
         var frontend = ClangFrontend(
             self.options.header, self.normalized_clang_args(), self.options.include_headers
         )
@@ -211,9 +211,9 @@ struct BindgenOrchestrator(Copyable, Movable):
         args.extend(frontend.compile_args.copy())
         if len(frontend.include_headers):
             args.append("-")
-            return command_output(args, frontend.umbrella_source())
+            return command_output(args, frontend.umbrella_source(), quiet=quiet)
         args.append(frontend.header.copy())
-        return command_output(args)
+        return command_output(args, quiet=quiet)
 
     def run(self) raises -> BindgenResult:
         var unit = self.parse()

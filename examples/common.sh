@@ -135,7 +135,7 @@ generate_owned_bindings() {
   "${BG[@]}" "$header" \
     --library "$library" \
     --link-name "$link_name" \
-    --link-mode owned-dl-handle \
+    --link dynamic \
     --library-path "$dylib" \
     --layout-tests "${output%.mojo}_layout_tests.mojo" \
     "$@" \

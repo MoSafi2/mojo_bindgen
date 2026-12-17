@@ -31,8 +31,8 @@
         "block",
         "--link-name",
         "block",
-        "--link-mode",
-        "external-call"
+        "--link",
+        "direct"
       ],
       "env": {},
       "returncode": 0

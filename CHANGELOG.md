@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased — 0.4.0]
 
+- Introduce `--check`, `--color`, `-Werror`, and separate `--help-dev`.
+  Replace `--link-mode` with `--link=direct|dynamic`, `--strict-abi` and
+  `--no-warn-abi` with `--abi=warn|strict|silent`, and `--clang-arg` with
+  arguments after `--`. Use `--header`, `--scope`, `--allow` and `--block`
+  in place of `--public-header`, `--header-scope`, `--allowlist` and
+  `--blocklist`.
+
 - Preserve C prototype information. Unprototyped calls become stubs and
   callbacks become opaque. Escape Mojo 1.3 keywords in generated names.
 - Preserve CLI preprocessor ordering and isolate explicit target and sysroot

@@ -26,8 +26,10 @@ union U test_union(union U x) { x.a += 11; return x; }
 C
 cc -fPIC -shared aggregates.c -o libaggregates.so
 export LD_LIBRARY_PATH="$PWD:$LD_LIBRARY_PATH"
-for mode in external-call owned-dl-handle; do
-    "$1" aggregates.h --link-mode "$mode" --library-path "$PWD/libaggregates.so" -o aggregate_api.mojo
+for mode in direct dynamic; do
+    flags=()
+    if [[ $mode == dynamic ]]; then flags=(--library-path "$PWD/libaggregates.so"); fi
+    "$1" aggregates.h --link "$mode" "${flags[@]}" -o aggregate_api.mojo
     if grep -q '^def unsupported(' aggregate_api.mojo; then exit 1; fi
     cat >verify.mojo <<'MOJO'
 from std.testing import assert_equal
@@ -43,7 +45,7 @@ def main() raises:
     assert_equal(hole(Hole(c_char(5), 1.5)).y, c_double(6.5))
 MOJO
     link=()
-    if [[ $mode == external-call ]]; then
+    if [[ $mode == direct ]]; then
         link=(-Xlinker "$PWD/libaggregates.so")
         cat >>verify.mojo <<'MOJO'
     from aggregate_api import U, test_union
