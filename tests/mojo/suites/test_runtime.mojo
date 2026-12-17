@@ -22,9 +22,9 @@ from runtime.test_e2e_runtime import test_golden_runtime_case_fa04bb2ad777
 from runtime.test_mojo_12 import test_checked_varargs_and_overaligned_array_bc162a853174
 from runtime.test_mojo_12 import test_varargs_reject_unsafe_arguments_b161d7969fdb
 from runtime.test_mojo_12 import test_varargs_reject_unsafe_arguments_2b0d1c0f1e03
-from runtime.test_mojo_12 import test_varargs_reject_unsafe_arguments_b8b0b96ed493
-from runtime.test_mojo_12 import test_varargs_reject_unsafe_arguments_81009faf1a93
-from runtime.test_mojo_12 import test_varargs_reject_unsafe_arguments_955fda263eb2
+from runtime.test_mojo_12 import test_default_promotions_b8b0b96ed493
+from runtime.test_mojo_12 import test_default_promotions_81009faf1a93
+from runtime.test_mojo_12 import test_default_promotions_955fda263eb2
 from runtime.test_mojo_12 import test_varargs_reject_unsafe_arguments_8463afa558fb
 from runtime.test_mojo_12 import test_varargs_reject_unsafe_arguments_81dbfd031ef3
 from runtime.test_mojo_12 import test_dynamic_globals_and_override_precedence_5bea586e7394
@@ -63,9 +63,9 @@ def main() raises:
     suite.test[test_checked_varargs_and_overaligned_array_bc162a853174]()
     suite.test[test_varargs_reject_unsafe_arguments_b161d7969fdb]()
     suite.test[test_varargs_reject_unsafe_arguments_2b0d1c0f1e03]()
-    suite.test[test_varargs_reject_unsafe_arguments_b8b0b96ed493]()
-    suite.test[test_varargs_reject_unsafe_arguments_81009faf1a93]()
-    suite.test[test_varargs_reject_unsafe_arguments_955fda263eb2]()
+    suite.test[test_default_promotions_b8b0b96ed493]()
+    suite.test[test_default_promotions_81009faf1a93]()
+    suite.test[test_default_promotions_955fda263eb2]()
     suite.test[test_varargs_reject_unsafe_arguments_8463afa558fb]()
     suite.test[test_varargs_reject_unsafe_arguments_81dbfd031ef3]()
     suite.test[test_dynamic_globals_and_override_precedence_5bea586e7394]()

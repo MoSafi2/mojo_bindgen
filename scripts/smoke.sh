@@ -77,3 +77,30 @@ HEADER
 "$bg" forward.h -o generated/__init__.mojo
 grep -q 'struct Pending:' generated/__init__.mojo
 mojo precompile --Werror generated -o generated.mojoc
+cat >promotion.h <<'HEADER'
+int probe(int fixed, ...);
+HEADER
+cat >promotion.c <<'C'
+#include <stdarg.h>
+int probe(int fixed,...) {
+ va_list ap; va_start(ap,fixed);
+ int a=va_arg(ap,int), b=va_arg(ap,int), c=va_arg(ap,int), d=va_arg(ap,int), e=va_arg(ap,int);
+ double f=va_arg(ap,double); va_end(ap);
+ return fixed==6 && a==-120 && b==255 && c==-32000 && d==65535 && e==1 && f==1.125;
+}
+C
+"$bg" promotion.h -o promotion.mojo
+cc -c promotion.c -o promotion.o
+cat >check.mojo <<'MOJO'
+from std.testing import assert_equal
+from std.ffi import c_int
+from promotion import probe
+
+def main() raises:
+    assert_equal(probe(c_int(6), Int8(-120), UInt8(255), Int16(-32000),
+                       UInt16(65535), True, Float32(1.125)), c_int(1))
+MOJO
+for opt in 0 3; do
+    mojo build --Werror -O"$opt" check.mojo -Xlinker "$PWD/promotion.o" -o check
+    ./check
+done

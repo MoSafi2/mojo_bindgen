@@ -88,16 +88,21 @@ struct GlobalConst[T: Copyable & Deinitable, //, link: StaticString]:
     def load() -> Self.T:
         return Self._raw()[].copy()"""
 comptime _VARIADIC_HELPERS = """def _bindgen_check_vararg[T: AnyType]():
-    # Qualified reflection names identify std pointer families without accepting
-    # user structs named Pointer/Optional. Restrict pointers to generic address space.
+    # Derive the address-space spelling from this SDK's generic pointer.
     comptime name = reflect[T].name[qualified_builtins=True]()
-    comptime pointer = name.startswith("std.memory.pointer.Pointer[") and name.endswith(", {0}]")
-    comptime nullable_pointer = name.startswith("std.collections.optional.Optional[std.memory.pointer.Pointer[") and name.endswith(", {0}]]")
+    comptime sample = reflect[Pointer[Int, MutUntrackedOrigin]].name[qualified_builtins=True]()
+    comptime prefix = sample[byte = :sample.find("[").value()+1]
+    comptime suffix = sample[byte = sample.rfind(",").value():]
+    comptime optional = reflect[Optional[Int]].name[qualified_builtins=True]()
+    comptime maybe = optional[byte = :optional.find("[").value()+1]
+    comptime pointer = name.startswith(prefix) and name.endswith(suffix)
+    comptime nullable_pointer = name.startswith(String(maybe)+String(prefix)) and name.endswith(String(suffix)+"]")
     comptime assert (
         T == c_int or T == c_uint or T == c_long or T == c_ulong
         or T == c_long_long or T == c_ulong_long or T == c_double
+        or T == Bool or T == Int8 or T == UInt8 or T == Int16 or T == UInt16 or T == Float32
         or ((pointer or nullable_pointer) and conforms_to(T, RegisterPassable))
-    ), "C vararg requires a promoted C integer, Float64, or raw pointer; promote narrow integers/Bool to c_int and Float32 to Float64"
+    ), "C vararg must be a C scalar, a type promoted by C, or a generic pointer; convert strings with as_c_string_span"
 """
 
 

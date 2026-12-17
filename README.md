@@ -177,7 +177,8 @@ verify emitted layouts and symbols against your target toolchain.
   preprocessor behavior are preserved but usually emitted as comments for
   end-user review.
 - **Variadics:** direct-call wrappers require exact declared types for the fixed
-  prefix and explicitly promoted C types for the tail. Dynamic-mode variadics
+  prefix. Mojo promotes Bool and 8- and 16-bit integers to C int and Float32
+  to double in the tail. Use generic pointers for strings. Dynamic-mode variadics
   remain comment stubs because `OwnedDLHandle` has no variadic ABI metadata.
 - **Non-prototype / K&R-style functions:** older C declaration styles are only
   partially modeled and should be treated with caution.
