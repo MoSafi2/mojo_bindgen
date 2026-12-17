@@ -26,7 +26,7 @@ link modes, diagnostic JSON, and top-level bindgen/options/orchestrator/results 
 
 ## 1. Replace mixed schemas and wire all consumers
 
-Implemented in [ir.py](../mojo_bindgen/ir.py), parser lowering, fact analysis,
+Implemented in [ir.py](https://github.com/MoSafi2/mojo_bindgen/blob/24d3bbaf8f035c147c13af33ada74ed65de882f5/mojo_bindgen/ir.py), parser lowering, fact analysis,
 CIR canonicalization, mapping, target normalization, and printing.
 
 - Closed `CType`/`MojoType` families use `CPointer`/`MojoPointer`,
@@ -44,7 +44,7 @@ CIR canonicalization, mapping, target normalization, and printing.
 
 ## 2. Make serialization a debug-only boundary
 
-Implemented in [serde.py](../mojo_bindgen/serde.py), CLI debug dumps, active
+Implemented in [serde.py](https://github.com/MoSafi2/mojo_bindgen/blob/24d3bbaf8f035c147c13af33ada74ed65de882f5/mojo_bindgen/serde.py), CLI debug dumps, active
 roundtrip tests, and deliberately updated corpus IR JSON expectations.
 
 - Free CIR/MojoIR encode/decode/dump/load functions replace payload serialization
@@ -63,8 +63,8 @@ roundtrip tests, and deliberately updated corpus IR JSON expectations.
 
 ## 3. Separate construction from immutable publication
 
-Implemented in [registry.py](../mojo_bindgen/parsing/registry.py),
-[record_lowering.py](../mojo_bindgen/parsing/lowering/record_lowering.py), parser
+Implemented in [registry.py](https://github.com/MoSafi2/mojo_bindgen/blob/24d3bbaf8f035c147c13af33ada74ed65de882f5/mojo_bindgen/parsing/registry.py),
+[record_lowering.py](https://github.com/MoSafi2/mojo_bindgen/blob/24d3bbaf8f035c147c13af33ada74ed65de882f5/mojo_bindgen/parsing/lowering/record_lowering.py), parser
 accumulation, and frozen schema payloads.
 
 - Published types, expressions, declarations, dependencies, and root IR objects are
@@ -79,8 +79,8 @@ accumulation, and frozen schema payloads.
 
 ## 4. Make mapping pure and context-bound
 
-Implemented in [type_mapping.py](../mojo_bindgen/analysis/mojo/type_mapping.py),
-[type_walk.py](../mojo_bindgen/analysis/type_walk.py), validation, context/session
+Implemented in [type_mapping.py](https://github.com/MoSafi2/mojo_bindgen/blob/24d3bbaf8f035c147c13af33ada74ed65de882f5/mojo_bindgen/analysis/mojo/type_mapping.py),
+[type_walk.py](https://github.com/MoSafi2/mojo_bindgen/blob/24d3bbaf8f035c147c13af33ada74ed65de882f5/mojo_bindgen/analysis/type_walk.py), validation, context/session
 construction, and local mapping accumulation.
 
 - `MapTypePass` requires explicit, fixed `TargetQueries`. It has no result cache,
@@ -112,7 +112,7 @@ normalization, record policies, printing, and typed layout/storage helpers.
 
 ## 6. Integration, documentation, and acceptance
 
-The [IR contract reference](../docs/ir_contracts.md) documents the production model,
+The [IR contract reference](../ir_contracts.md) documents the production model,
 ownership, fixed mapping contexts, and current debug JSON format. The historical
 results ledger remains intact and no experiment code has been recreated.
 

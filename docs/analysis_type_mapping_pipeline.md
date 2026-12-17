@@ -60,7 +60,7 @@ Responsibilities:
 - delegate each top-level declaration to `UnitDeclMapper`
 
 Source:
-- [unit_mapping.mojo](../mojo/mojo_bindgen/analysis/mojo/unit_mapping.mojo)
+- [unit_mapping.mojo](../src/mojo_bindgen/analysis/mojo/unit_mapping.mojo)
 
 ### `MapTypePass`
 
@@ -81,7 +81,7 @@ Important rules:
 - unsupported unsized types fall back to opaque external pointers
 
 Source:
-- [type_mapping.mojo](../mojo/mojo_bindgen/analysis/mojo/type_mapping.mojo)
+- [type_mapping.mojo](../src/mojo_bindgen/analysis/mojo/type_mapping.mojo)
 
 ### `UnitDeclMapper`
 
@@ -99,7 +99,7 @@ Responsibilities:
 - map CIR constant expressions and macro expressions through `MapConstExprPass`
 
 Source:
-- [decl_mapping.mojo](../mojo/mojo_bindgen/analysis/mojo/decl_mapping.mojo)
+- [decl_mapping.mojo](../src/mojo_bindgen/analysis/mojo/decl_mapping.mojo)
 
 ### `map_struct(...)`
 
@@ -115,8 +115,8 @@ Responsibilities:
 - attach fallback diagnostics when a record must collapse to opaque storage
 
 Source:
-- [struct_mapping.mojo](../mojo/mojo_bindgen/analysis/mojo/struct_mapping.mojo)
-- [record_layout.mojo](../mojo/mojo_bindgen/analysis/facts/record_layout.mojo)
+- [struct_mapping.mojo](../src/mojo_bindgen/analysis/mojo/struct_mapping.mojo)
+- [record_layout.mojo](../src/mojo_bindgen/analysis/facts/record_layout.mojo)
 
 ### `map_union(...)`
 
@@ -124,7 +124,7 @@ Union mapping decides whether a union can stay as a typed `UnsafeUnion[...]`
 surface or must fall back to a conservative layout alias.
 
 Source:
-- [union_mapping.mojo](../mojo/mojo_bindgen/analysis/mojo/union_mapping.mojo)
+- [union_mapping.mojo](../src/mojo_bindgen/analysis/mojo/union_mapping.mojo)
 
 ## Type-Level Fallback Rules
 

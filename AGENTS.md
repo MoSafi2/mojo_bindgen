@@ -3,7 +3,7 @@
 Use the root Pixi workspace and stable Mojo 1.3.0. Follow [CONTRIBUTING.md](CONTRIBUTING.md)
 for build, formatting, test and package checks.
 
-- Keep production logic in `mojo/mojo_bindgen/` and the executable entry point in `mojo/main.mojo`.
+- Keep production logic in `src/mojo_bindgen/` and the executable entry point in `src/main.mojo`.
 - Keep parsing and C lowering in `parsing/`, validation and mapping in `analysis/`,
   recursive schemas in `ir.mojo` and emission in `codegen/`.
 - Use four spaces, snake_case functions, PascalCase types and concise docstrings.

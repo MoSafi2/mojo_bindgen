@@ -16,11 +16,11 @@ pins Mojo 1.3.0, Clang 18 and [libclang_mojo 0.3.0](https://github.com/MoSafi2/m
 pixi install --locked
 pixi run --locked build
 pixi run --locked mojo-bindgen --help
-pixi run --locked mojo-bindgen mojo/conda.recipe/native_smoke.h -o bindings.mojo
+pixi run --locked mojo-bindgen packaging/conda/native_smoke.h -o bindings.mojo
 ```
 
-The build produces `mojo/build/prefix/bin/mojo-bindgen` and
-`mojo/build/prefix/lib/mojo/mojo_bindgen.mojoc`. Use `pixi run mojo-bindgen`
+The build produces `build/prefix/bin/mojo-bindgen` and
+`build/prefix/lib/mojo/mojo_bindgen.mojoc`. Use `pixi run mojo-bindgen`
 in the checkout for the commands below.
 
 ## Install a native release
@@ -54,7 +54,7 @@ def main() raises:
 ```
 
 The Conda package installs the module on the compiler import path. Use the
-exact compiler version that produced the module. See the [API guide](mojo/README.md)
+exact compiler version that produced the module. See the [API guide](docs/api.md)
 for libclang configuration and compilation.
 
 ## Command line

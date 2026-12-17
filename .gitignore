@@ -11,9 +11,16 @@ examples/cairo/cairo_smoke_2
 todo.md
 *.h
 *.mojo
-!/mojo/**/*.mojo
-!/tests/mojo/*.mojo
-!/tests/mojo/**/*.mojo
+!/src/**/*.mojo
+!/packaging/conda/*.mojo
+!/tests/acceptance/**/*.mojo
+!/tests/compile_fail/**/*.mojo
+!/tests/drivers/**/*.mojo
+!/tests/examples/**/*.mojo
+!/tests/runtime/**/*.mojo
+!/tests/suites/**/*.mojo
+!/tests/support/**/*.mojo
+!/tests/unit/**/*.mojo
 # Shared checked-in C fixtures and Mojo consumers (generated bindings stay ignored).
 !/tests/e2e/fixtures/*/input.h
 !/tests/e2e/fixtures/*/runner_external.mojo
@@ -27,4 +34,4 @@ io_uring.rs
 /examples/.pixi/
 
 # Installed-package header fixture
-!/mojo/conda.recipe/native_smoke.h
+!/packaging/conda/native_smoke.h

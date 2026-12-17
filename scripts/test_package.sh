@@ -5,7 +5,7 @@ sha256sum -c SHA256SUMS
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 sed "s|https://github.com/MoSafi2/mojo_bindgen/releases/download/v[^/]*/|file://$PWD/|" pixi.toml >"$work/pixi.toml"
-cp ../../mojo/conda.recipe/{test_import.mojo,native_smoke.h} "$work/"
+cp ../../packaging/conda/{test_import.mojo,native_smoke.h} "$work/"
 cd "$work"
 pixi install
 pixi run --locked mojo-bindgen native_smoke.h -o bindings.mojo

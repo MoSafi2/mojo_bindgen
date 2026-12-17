@@ -15,4 +15,4 @@ fail the gate.
 
 Debug IR data follows the current schema. Update deliberately with model changes,
 without compatibility shims or automatic native-output blessing. Runner details
-are in `agent_docs/native_testing.md`.
+are in `docs/native_testing.md`.

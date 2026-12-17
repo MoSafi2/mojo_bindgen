@@ -8,11 +8,11 @@ and library. This supersedes the earlier split native package/alias and proposed
 Python high-level wrapper API. There is no Python generation API in the product.
 The completed Python refactor plan and historical experiment ledger stay intact.
 
-- Production implementation: `mojo/mojo_bindgen/`, entry point `mojo/main.mojo`.
+- Production implementation: `src/mojo_bindgen/`, entry point `src/main.mojo`.
 - Python presentation only: `mojo_bindgen/`, Typer/Rich help/completion/diagnostics.
 - Isolated previous Python implementation and pytest/parity harness:
   `legacy/python/`, retained as an opt-in reference and excluded from artifacts.
-- Native TestSuite tests: `tests/mojo/`; CLI tests: `tests/cli/`; shared headers,
+- Native TestSuite tests: `tests/`; CLI tests: `tests/cli/`; shared headers,
   goldens and runtime runners remain under root `tests/`.
 - Native generator/public API pin `1.3.0.dev2026103105`; generated binding runtime
   checks independently pin `1.2.0`. Linux x86-64-v3/glibc 2.35+ initially.
@@ -34,7 +34,7 @@ The completed Python refactor plan and historical experiment ledger stay intact.
 | 5 | Mojo generation by default; isolate previous Python algorithms | Native acceptance independent of Python reference |
 
 The implementation and package gates for stages 4–5 are in
-[native_distribution_cutover.md](native_distribution_cutover.md). Publication is
+[native_distribution_cutover.md](../native_distribution_cutover.md). Publication is
 separate: build candidates and CI configuration do not constitute a release.
 The previous Python tree remains deliberately available under `legacy/python/`
 for optional comparisons, rather than being included in the installed package.
@@ -59,8 +59,8 @@ and then publish the wheel/sdist. No ordinary main push uploads packages.
 Permanent acceptance uses Mojo TestSuite plus a standard-library process/build
 coordinator with bounded parallelism and shared caches. The legacy environment
 is a separate opt-in/live differential lane and a tagged-release comparison gate.
-See [native testing](native_testing.md), [frontend evidence](native_frontend_plan.md)
-and [the public guide](../mojo/README.md).
+See [native testing](../native_testing.md), [frontend evidence](native_frontend_plan.md)
+and [the public guide](../api.md).
 
 The following records describe the earlier stages at their original boundaries.
 
@@ -110,7 +110,7 @@ The production Python generator and root stable toolchain remain unchanged.
 
 At that milestone, system `max_align_t` and split-padding layout reflection
 retained the Python reference limitations. The coordinated
-[representation safety changes](representation_safety.md) now resolve both and
+[representation safety changes](../representation_safety.md) now resolve both and
 remove their runtime exclusions. Native parsing and CLI header generation were
 still stage 3 work at this original milestone.
 
@@ -176,4 +176,4 @@ A permanent Python standard-library coordinator handles discovery, bounded paral
 compilation/execution and shared content-keyed caches; it imports no Python bindgen
 or pytest. Python comparisons remain a separate coexistence lane. The coverage
 inventory, research, gate contract and integration measurements are recorded in
-[native testing](native_testing.md). Slice 4 requires that independent gate.
+[native testing](../native_testing.md). Slice 4 requires that independent gate.
