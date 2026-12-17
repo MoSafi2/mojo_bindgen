@@ -9,7 +9,7 @@ refactor plan and historical results ledger.
 ## Package organization
 
 Mirror Python's backend boundaries and meaningful filenames under
-`mojo/mojo_bindgen/`:
+`src/mojo_bindgen/`:
 
 - `ir.mojo`: distinct recursive CIR and MojoIR types, expressions, declarations,
   roots, diagnostics, dependencies, and record policies.
@@ -30,8 +30,8 @@ Mirror Python's backend boundaries and meaningful filenames under
 
 The package facade reexports the public constructed-IR entry points. Production
 Mojo never invokes Python. The existing Python CLI and root stable SDK remain
-unchanged. Test-only JSON batch drivers live in `tests/mojo/drivers/`; native unit
-and ownership tests live under `tests/mojo/unit/`; differential and stable-runtime
+unchanged. Test-only JSON batch drivers live in `tests/drivers/`; native unit
+and ownership tests live under `tests/unit/`; differential and stable-runtime
 checks live under `tests/parity/`.
 
 ## Contracts and implementation sequence
@@ -112,7 +112,7 @@ capability is inferred from backend parity.
 At the original backend milestone, full-header runtime checks exposed the
 `max_align_t` extended-float mismatch and a reflected-index error after expanded
 padding. Those historical exclusions are removed by the coordinated native and
-Python reference changes in [representation safety](representation_safety.md).
+Python reference changes in [representation safety](../representation_safety.md).
 Opaque storage preserves the former's geometry, and physical padding normalization
 fixes the latter. Both complete layout sidecars must now pass.
 

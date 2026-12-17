@@ -4,7 +4,7 @@ This is the historical pytest-sharing ledger. The native executions described
 below have moved to independent Mojo TestSuite programs; `--bindgen` selection
 and native pytest adapters have been removed. Python behavior tests now exercise
 Python only. Current commands, coverage and measured results are in
-[native testing](native_testing.md).
+[native testing](../native_testing.md).
 
 The native frontend was committed separately as `74be8d5` before this migration.
 This slice shares the existing surface/alignment, corpus, stress and runtime test

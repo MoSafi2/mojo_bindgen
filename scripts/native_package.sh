@@ -2,12 +2,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 version=$(awk -F'"' '/^version =/ {print $2}' pixi.toml)
-grep -Fxq "comptime VERSION = \"$version\"" mojo/mojo_bindgen/_version.mojo
-grep -Fxq "  version: \"$version\"" mojo/conda.recipe/recipe.yaml
+grep -Fxq "comptime VERSION = \"$version\"" src/mojo_bindgen/_version.mojo
+grep -Fxq "  version: \"$version\"" packaging/conda/recipe.yaml
 [[ ${GITHUB_REF_TYPE:-} != tag || $GITHUB_REF_NAME == "v$version" ]]
 
-mkdir -p mojo/build dist/release
-work=$(mktemp -d "$PWD/mojo/build/package.XXXXXXXX")
+mkdir -p build dist/release
+work=$(mktemp -d "$PWD/build/package.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
 export TMPDIR="$work"
 archive=libclang_mojo-0.3.0-conda-channel.tar.gz
@@ -18,8 +18,9 @@ channel="$work/libclang_mojo-0.3.0-channel"
 
 # Limit the source tree to build inputs. Never copy Pixi environments or outputs.
 mkdir -p "$work/source"
-cp --parents -r LICENSE pixi.{toml,lock} scripts/native_build.sh mojo/{main.mojo,mojo_bindgen,conda.recipe} "$work/source/"
-rattler-build build --recipe "$work/source/mojo/conda.recipe/recipe.yaml" \
+cp --parents -r LICENSE pixi.{toml,lock} scripts/native_build.sh \
+    src packaging/conda "$work/source/"
+rattler-build build --recipe "$work/source/packaging/conda/recipe.yaml" \
     --output-dir "$work/output" -c "file://$channel" -c https://conda.modular.com/max/ -c conda-forge
 package=("$work/output/linux-64/mojo-bindgen-$version-"*.conda)
 [[ ${#package[@]} == 1 && -f $package ]]

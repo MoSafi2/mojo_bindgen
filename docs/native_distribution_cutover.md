@@ -2,7 +2,7 @@
 
 The supported interfaces are the Mojo executable and the compiled Mojo library.
 Both use the compiler version pinned in the root workspace and Conda recipe.
-The development build writes to `mojo/build/prefix`. The package build uses
+The development build writes to `build/prefix`. The package build uses
 the same script with the Conda host prefix and sets an executable-relative
 library search path. The CLI resolves Clang and its headers from that prefix.
 

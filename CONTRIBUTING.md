@@ -22,10 +22,28 @@ Use `pixi run format` to format Mojo. For selected tests and debugging, see
 Keep changes focused. Add Mojo tests for behavioral changes and review generated
 source diffs against the C ABI. Document changes affecting consumers.
 
+## Repository layout
+
+| Path | Contents |
+| --- | --- |
+| [src/main.mojo](src/main.mojo) | Command-line entry point |
+| [src/mojo_bindgen/](src/mojo_bindgen/) | Importable library, parser, analysis and code generation |
+| [tests/](tests/README.md) | Mojo suites, C fixtures and test drivers |
+| [packaging/conda/](packaging/conda/) | Conda recipe and installed-package checks |
+| [examples/](examples/) | Consumers built against real C libraries |
+| [docs/](docs/) | API, design and testing guides |
+| [docs/history/](docs/history/) | Historical migration plans and results |
+| [scripts/](scripts/) | Build, test and packaging automation |
+| `build/` | Ignored development binaries, compiler cache and test reports |
+| `dist/release/` | Ignored release artifacts |
+
+Use `-I src` to compile against the library directly from a checkout.
+Installed consumers can follow the [API guide](docs/api.md).
+
 ## Releases
 
-Keep the versions in `pixi.toml`, `mojo/mojo_bindgen/_version.mojo` and
-`mojo/conda.recipe/recipe.yaml` aligned. Update the lockfile after dependency
+Keep the versions in `pixi.toml`, `src/mojo_bindgen/_version.mojo` and
+`packaging/conda/recipe.yaml` aligned. Update the lockfile after dependency
 changes. A matching version tag triggers CI and publishes the tested Linux
 Conda package, Pixi manifest and SHA256SUMS to GitHub Releases. The release
 job uses the artifact built by CI from the tag.

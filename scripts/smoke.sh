@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 root=$PWD
-work=$(mktemp -d "$root/mojo/build/smoke.XXXXXXXX")
+work=$(mktemp -d "$root/build/smoke.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
-cp mojo/conda.recipe/{test_import.mojo,native_smoke.h} "$work/"
+cp packaging/conda/{test_import.mojo,native_smoke.h} "$work/"
 export TMPDIR="$work" LD_LIBRARY_PATH="$CONDA_PREFIX/lib"
 export MOJO_BINDGEN_CLANG_LIBRARY_PATH="$CONDA_PREFIX/lib/libclang.so"
-bg=$root/mojo/build/prefix/bin/mojo-bindgen
+bg=$root/build/prefix/bin/mojo-bindgen
 cd "$work"
 "$bg" --help >help
 grep -q -- '--header' help

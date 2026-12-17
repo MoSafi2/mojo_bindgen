@@ -6,7 +6,7 @@ the parser → CIR analysis → Mojo mapping → target normalization → printi
 Mojo uses recursive payload enums,
 standard `ArcPointer` children, borrowed passes and an immutable publication
 contract. Its `mojo_bindgen.ir` and `serde` APIs expose the corresponding schemas
-and free debug codecs; see [the Mojo guide](../mojo/README.md).
+and free debug codecs; see [the Mojo guide](api.md).
 
 ## Stages and publication
 

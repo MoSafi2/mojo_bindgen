@@ -33,7 +33,7 @@ skips these tests if that optional library environment has not been installed.
 
 The lasting test is `tests/parity/test_native_examples.py`. It uses actual Python
 CLI dump files, not handcrafted JSON or a shared runtime representation. The
-standalone native driver is `tests/mojo/drivers/json_backend_driver.mojo`.
+standalone native driver is `tests/drivers/json_backend_driver.mojo`.
 
 For each example, each linking mode, and both O0/O3 native builds, it:
 
@@ -51,7 +51,7 @@ folder can import ignored stale generated bindings before searching `-I` paths.
 Tests run in temporary directories and do not replace existing example outputs.
 Layout source is compared in full; these large example sidecars are not executed.
 The two Python layout-test limitations preserved at this milestone are now
-resolved by [representation safety](representation_safety.md).
+resolved by [representation safety](../representation_safety.md).
 
 ## Standalone file handoff
 
@@ -61,10 +61,10 @@ This is a test/debug driver, not the future native header CLI. For a raw CIR dum
 pixi run --locked mojo-bindgen /path/to/header.h --library demo --link-name demo \
   --dump-cir /tmp/demo.cir.json --dump-mojo-ir /tmp/demo.mojo_ir.json \
   --output /tmp/python_bindings.mojo
-pixi run --manifest-path mojo/pixi.toml --locked mojo build -I mojo \
-  tests/mojo/drivers/json_backend_driver.mojo -o mojo/build/json-backend
+pixi run --locked mojo build -I src \
+  tests/drivers/json_backend_driver.mojo -o build/json-backend
 mkdir -p /tmp/native-bindings
-LD_LIBRARY_PATH="$PWD/mojo/.pixi/envs/default/lib" mojo/build/json-backend \
+LD_LIBRARY_PATH="$PWD/.pixi/envs/default/lib" build/json-backend \
   cir /tmp/demo.cir.json /tmp/native-bindings bindings external_call
 ```
 
@@ -72,7 +72,7 @@ Replace the final linking argument with `owned_dl_handle` and append a shared
 library path to select dynamic loading. For a finalized target dump:
 
 ```bash
-LD_LIBRARY_PATH="$PWD/mojo/.pixi/envs/default/lib" mojo/build/json-backend \
+LD_LIBRARY_PATH="$PWD/.pixi/envs/default/lib" build/json-backend \
   mojo-ir /tmp/demo.mojo_ir.json /tmp/native-bindings bindings
 ```
 

@@ -51,10 +51,10 @@ flowchart TD
 - probes target ABI metadata from compile arguments
 
 This stage is in:
-- [parser.mojo](../mojo/mojo_bindgen/parsing/parser.mojo)
-- [frontend.mojo](../mojo/mojo_bindgen/parsing/frontend.mojo)
-- [registry.mojo](../mojo/mojo_bindgen/parsing/registry.mojo)
-- [target_abi.mojo](../mojo/mojo_bindgen/parsing/target_abi.mojo)
+- [parser.mojo](../src/mojo_bindgen/parsing/parser.mojo)
+- [frontend.mojo](../src/mojo_bindgen/parsing/frontend.mojo)
+- [registry.mojo](../src/mojo_bindgen/parsing/registry.mojo)
+- [target_abi.mojo](../src/mojo_bindgen/parsing/target_abi.mojo)
 
 ### 2. Raw declaration lowering
 
@@ -68,9 +68,9 @@ This stage is intentionally source-faithful. It does not do post-parse semantic
 repair.
 
 Key modules:
-- [decl_lowering.mojo](../mojo/mojo_bindgen/parsing/lowering/decl_lowering.mojo)
-- [record_lowering.mojo](../mojo/mojo_bindgen/parsing/lowering/record_lowering.mojo)
-- [type_lowering.mojo](../mojo/mojo_bindgen/parsing/lowering/type_lowering.mojo)
+- [decl_lowering.mojo](../src/mojo_bindgen/parsing/lowering/decl_lowering.mojo)
+- [record_lowering.mojo](../src/mojo_bindgen/parsing/lowering/record_lowering.mojo)
+- [type_lowering.mojo](../src/mojo_bindgen/parsing/lowering/type_lowering.mojo)
 
 ### 3. Record-specific lowering
 

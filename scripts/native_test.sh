@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 root=$PWD
 native=$root/.pixi/envs/default
 stable=$root/.pixi/envs/stable-tests
-inventory=tests/mojo/fixtures/inventory.json
+inventory=tests/fixtures/inventory.json
 suite=all opt=all list=false jobs=2
 sources=()
 die() { echo "$*" >&2; exit 1; }
@@ -15,7 +15,7 @@ while (( $# )); do
         --optimization) opt=$2; shift ;;
         --jobs) jobs=$2; shift ;;
         --list) list=true ;;
-        tests/mojo/*) sources+=("$1") ;;
+        tests/*) sources+=("$1") ;;
         *) die "Unknown argument: $1" ;;
     esac
     shift
@@ -29,28 +29,28 @@ esac
 if (( ! ${#sources[@]} )); then
     case $suite in
         all|unit)
-            mapfile -t sources < <(find tests/mojo/unit -name 'test_*.mojo' | sort)
+            mapfile -t sources < <(find tests/unit -name 'test_*.mojo' | sort)
             if [[ $suite == all ]]; then
-                sources+=(tests/mojo/suites/test_*.mojo)
+                sources+=(tests/suites/test_*.mojo)
                 while read -r path; do
                     [[ -f $path ]] || die "Missing inventory source: $path"
                 done < <(jq -r '.[].native_source' "$inventory" | sort -u)
             fi ;;
-        acceptance) sources=(tests/mojo/suites/test_{backend,frontend,fixtures,vectors}.mojo) ;;
-        compile-fail) sources=(tests/mojo/suites/test_compiler.mojo) ;;
-        examples|runtime) sources=("tests/mojo/suites/test_$suite.mojo") ;;
+        acceptance) sources=(tests/suites/test_{backend,frontend,fixtures,vectors}.mojo) ;;
+        compile-fail) sources=(tests/suites/test_compiler.mojo) ;;
+        examples|runtime) sources=("tests/suites/test_$suite.mojo") ;;
         *) die "Unknown suite: $suite" ;;
     esac
 fi
 (( ${#sources[@]} )) || die 'No tests selected'
-mkdir -p mojo/build
-run=$(mktemp -d "$root/mojo/build/tests.XXXXXXXX")
+mkdir -p build
+run=$(mktemp -d "$root/build/tests.XXXXXXXX")
 echo "Test logs: $run"
 export BINDGEN_TEST_ROOT=$root
 flags=(--target-cpu x86-64-v3 --num-threads 1)
 sdk_env() {
     export CONDA_PREFIX=$1 MODULAR_HOME=$1/share/max LD_LIBRARY_PATH=$1/lib PATH=$1/bin:$PATH
-    export MODULAR_CACHE_DIR="$root/mojo/build/compiler-cache/${1##*/}"
+    export MODULAR_CACHE_DIR="$root/build/compiler-cache/${1##*/}"
     unset MOJO_BINDGEN_LIBRARY_PATH MOJO_BINDGEN_MODERNFFI_LIBRARY_PATH MOJO_BINDGEN_CLANG_LIBRARY_PATH
     if [[ $1 == "$native" ]]; then export MOJO_BINDGEN_CLANG_LIBRARY_PATH=$1/lib/libclang.so; fi
 }
@@ -89,7 +89,7 @@ run_step() (
 
 prepare() (
     local rel=$1 leaf=${1##*/} file step
-    local fixture="tests/mojo/fixtures/acceptance/$rel" case_dir="$work/${leaf%%.*}"
+    local fixture="tests/fixtures/acceptance/$rel" case_dir="$work/${leaf%%.*}"
     export TMPDIR="$case_dir/tmp"
     mkdir -p "$TMPDIR"
     gzip -cdf "$fixture" >"$case_dir/fixture.json"
@@ -112,8 +112,8 @@ run_suite() (
     local src=$1 work="$run/O$opt/${1%.mojo}" rel
     mkdir -p "$work/tmp"
     export BINDGEN_TEST_OPT=$opt BINDGEN_TEST_WORK=$work TMPDIR=$work/tmp
-    includes=(-I "$root/mojo" -I "$root/tests/mojo/support")
-    if [[ $src == tests/mojo/suites/* ]]; then includes+=(-I "$root/tests/mojo"); fi
+    includes=(-I "$root/src" -I "$root/tests/support")
+    if [[ $src == tests/suites/* ]]; then includes+=(-I "$root/tests"); fi
     echo "Build $src O$opt"
     timeout 900 mojo build --Werror "-O$opt" "${flags[@]}" -D ASSERT=all "${includes[@]}" "$src" -o "$work/test"
     jq -r --arg src "$src" '.[] | select(.native_source==$src or .original_native_source==$src)
@@ -140,8 +140,8 @@ for opt in "${levels[@]}"; do
     cli="$run/O$opt/mojo-bindgen"
     mkdir -p "$run/O$opt/tmp"
     export TMPDIR="$run/O$opt/tmp"
-    if ! $list && [[ " ${sources[*]}" == *" tests/mojo/suites/"* ]]; then
-        mojo build --Werror "-O$opt" "${flags[@]}" -I mojo mojo/main.mojo -o "$cli"
+    if ! $list && [[ " ${sources[*]}" == *" tests/suites/"* ]]; then
+        mojo build --Werror "-O$opt" "${flags[@]}" -I src src/main.mojo -o "$cli"
     fi
     active=0
     for src in "${sources[@]}"; do

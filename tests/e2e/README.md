@@ -1,7 +1,7 @@
 # E2E Bindgen Tests
 
 This directory holds shared C headers, runtime implementations, Mojo runners and
-generated-source goldens. Production assertions live in `tests/mojo/runtime/` and
+generated-source goldens. Production assertions live in `tests/runtime/` and
 run using Mojo TestSuite:
 
 ```bash

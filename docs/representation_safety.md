@@ -44,10 +44,10 @@ memoization, compiler patch, automatic C bridge or extended-float evaluator.
 
 ## Files and test boundaries
 
-Production contracts live under `mojo/mojo_bindgen/{ir,serde}.mojo`,
+Production contracts live under `src/mojo_bindgen/{ir,serde}.mojo`,
 `analysis/facts/{target,representation,parameter_types,record_storage,c_abi}.mojo`,
 `analysis/mojo/`, and `codegen/`; the optional reference mirrors these boundaries.
-`tests/mojo/unit/test_representation.mojo` covers formats, storage, expression
+`tests/unit/test_representation.mojo` covers formats, storage, expression
 rejection, physical padding, alias semantics and unsafe calls at O0/O3.
 
 The shared `opaque_storage` C fixture checks size/alignment, array stride, real C
@@ -76,7 +76,7 @@ code Mojo `1.2.0`, and the same Clang 18 SDK for both implementations.
   **1,458/1,458** (beta/dynamic), with no skips. These include system `max_align_t`;
   no declaration filter or expected layout failure remains. Both loader smoke
   programs query the installed Vulkan loader successfully. GPU rendering is not
-  tested. Scratch reports live under ignored `mojo/build/vulkan-representation-safety/`.
+  tested. Scratch reports live under ignored `build/vulkan-representation-safety/`.
 - The 32 live example JSON/frontend parity cases pass with stable runtime checks.
 
 - Full isolated Python reference suite: **527 passed**, including live native

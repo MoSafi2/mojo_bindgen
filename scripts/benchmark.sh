@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run with pixi run bash scripts/benchmark.sh [executable] [repetitions]
 set -euo pipefail
-binary=${1:-mojo/build/prefix/bin/mojo-bindgen}
+binary=${1:-build/prefix/bin/mojo-bindgen}
 include=$PWD/examples/.pixi/envs/default/include
 export LD_LIBRARY_PATH="$CONDA_PREFIX/lib"
 export MOJO_BINDGEN_CLANG_LIBRARY_PATH="$CONDA_PREFIX/lib/libclang.so"
