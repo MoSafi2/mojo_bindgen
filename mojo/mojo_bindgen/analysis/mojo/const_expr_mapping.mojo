@@ -1,7 +1,7 @@
 from std.memory import ArcPointer
 from ...ir import *
 from ..._numbers import parse_float, parse_hex_float
-from ..traversal import validate_expression
+from ..traversal import validate_expression, expression_children
 from ..common import mojo_ident, mojo_float_literal_text
 from .type_mapping import MapTypePass
 from ..facts.type_layout import type_size
@@ -10,6 +10,28 @@ from ..facts.type_layout import type_size
 @fieldwise_init
 struct MapConstExprPass(Copyable, Movable):
     var type_mapping: MapTypePass
+
+    def supported(self, expr: CConstExpr) raises -> Bool:
+        match expr:
+            case .c_null_ptr_literal(_):
+                return False
+            case .c_float_literal(v):
+                return (
+                    not v.spelling.lower().endswith("l")
+                    or self.type_mapping.queries.float_format(FloatKind.LONG_DOUBLE)
+                    == FloatFormat.BINARY64
+                )
+            case .c_cast_expr(v):
+                if not self.type_mapping.value_supported(v.target[]):
+                    return False
+            case .c_size_of_expr(v):
+                return Bool(type_size(v.target[]))
+            case _:
+                pass
+        for child in expression_children(expr):
+            if not self.supported(child[]):
+                return False
+        return True
 
     def run(self, expr: CConstExpr) raises -> MojoConstExpr:
         validate_expression(expr)

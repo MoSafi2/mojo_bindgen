@@ -4,7 +4,7 @@ from std.memory import ArcPointer
 from std.ffi import external_call, c_int
 from .orchestrator import BindgenOptions, BindgenOrchestrator
 from .parsing.frontend import ClangOptions
-from .ir import LinkMode, Unit
+from .ir import LinkMode, Unit, IRDiagnostic
 from .serde import dumps_cir, dumps_mojo_ir
 from ._debug_json import JSON, dump_json
 from ._numbers import IntegerValue
@@ -28,47 +28,56 @@ Output: -o/--output PATH, --layout-tests PATH, --no-doc-comments
 Linking: --library NAME, --link-name NAME,
          --link-mode external-call|owned-dl-handle, --library-path PATH
 Diagnostics: --diagnostics text|json|silent, --diagnostics-output PATH,
-             --warnings-as-errors
+             --warnings-as-errors, --strict-abi, --no-warn-abi, --report PATH
 Debug: --print-clang-args, --dump-cir PATH, --dump-mojo-ir PATH,
        --dump-preprocessed PATH
 Other: --help, --version, --print-mojo-path
 """
 
 
-def diagnostic_text(unit: Unit, mode: String) -> String:
-    var result = String()
+def _diagnostic_json(d: IRDiagnostic, stage: String) -> JSON:
+    var fields = Dict[String, ArcPointer[JSON]]()
+    fields["stage"] = ArcPointer(JSON.string(stage.copy()))
+    fields["severity"] = ArcPointer(JSON.string(d.severity.copy()))
+    fields["message"] = ArcPointer(JSON.string(d.message.copy()))
+    fields["file"] = ArcPointer(JSON.string(d.file.value()) if d.file else _null())
+    fields["line"] = ArcPointer(JSON.integer(IntegerValue(d.line.value())) if d.line else _null())
+    fields["col"] = ArcPointer(JSON.integer(IntegerValue(d.col.value())) if d.col else _null())
+    fields["decl_id"] = ArcPointer(JSON.string(d.decl_id.value()) if d.decl_id else _null())
+    return JSON.object(fields^)
+
+
+def diagnostic_rows(unit: Unit, issues: List[IRDiagnostic]) -> JSON:
     var rows = List[ArcPointer[JSON]]()
     for d in unit.diagnostics:
-        if mode == "json":
-            var fields = Dict[String, ArcPointer[JSON]]()
-            fields["stage"] = ArcPointer(JSON.string("frontend"))
-            fields["severity"] = ArcPointer(JSON.string(d.severity.copy()))
-            fields["message"] = ArcPointer(JSON.string(d.message.copy()))
-            fields["file"] = ArcPointer(JSON.string(d.file.value()) if d.file else _null())
-            fields["line"] = ArcPointer(
-                JSON.integer(IntegerValue(d.line.value())) if d.line else _null()
-            )
-            fields["col"] = ArcPointer(
-                JSON.integer(IntegerValue(d.col.value())) if d.col else _null()
-            )
-            fields["decl_id"] = ArcPointer(JSON.string(d.decl_id.value()) if d.decl_id else _null())
-            rows.append(ArcPointer(JSON.object(fields^)))
-        else:
-            if result:
-                result += "\n"
-            result += (
-                (d.file.value() if d.file else String("<unknown>"))
-                + ":"
-                + String(d.line.value() if d.line else 0)
-                + ":"
-                + String(d.col.value() if d.col else 0)
-                + ": "
-                + d.severity
-                + ": "
-                + d.message
-            )
+        rows.append(ArcPointer(_diagnostic_json(d, "frontend")))
+    for d in issues:
+        rows.append(ArcPointer(_diagnostic_json(d, "abi")))
+    return JSON.array(rows^)
+
+
+def diagnostic_text(unit: Unit, mode: String, issues: List[IRDiagnostic]) -> String:
     if mode == "json":
-        return dump_json(JSON.array(rows^))
+        return dump_json(diagnostic_rows(unit, issues))
+    var result = String()
+    for d in unit.diagnostics:
+        if result:
+            result += "\n"
+        result += (
+            (d.file.value() if d.file else String("<unknown>"))
+            + ":"
+            + String(d.line.value() if d.line else 0)
+            + ":"
+            + String(d.col.value() if d.col else 0)
+            + ": "
+            + d.severity
+            + ": "
+            + d.message
+        )
+    for issue in issues:
+        if result:
+            result += "\n"
+        result += "ABI warning: " + issue.message
     return result^
 
 
@@ -80,6 +89,8 @@ def run_cli(args: List[String]) -> Int:
     var clang = ClangOptions()
     var diagnostics = String("text")
     var diagnostics_output = Optional[String]()
+    var report = Optional[String]()
+    var strict = False
     var cir = Optional[String]()
     var mojo_ir = Optional[String]()
     var preprocessed = Optional[String]()
@@ -99,6 +110,12 @@ def run_cli(args: List[String]) -> Int:
             if flag == "--print-mojo-path":
                 print(installation_root() + "/lib/mojo")
                 return 0
+            if flag == "--strict-abi":
+                strict = True
+                continue
+            if flag == "--no-warn-abi":
+                options.emit_options.warn_abi = False
+                continue
             if flag == "--warnings-as-errors":
                 warnings_as_errors = True
                 continue
@@ -168,6 +185,8 @@ def run_cli(args: List[String]) -> Int:
                 diagnostics = value.lower()
                 if diagnostics != "text" and diagnostics != "json" and diagnostics != "silent":
                     raise Error("invalid diagnostic mode: " + value)
+            elif flag == "--report":
+                report = value^
             elif flag == "--diagnostics-output":
                 diagnostics_output = value^
             elif flag == "--dump-cir":
@@ -185,6 +204,9 @@ def run_cli(args: List[String]) -> Int:
         return 2
     options.clang_options = clang^
     try:
+        # Collect every finding before applying CLI output policy.
+        var warn = options.emit_options.warn_abi
+        options.emit_options.warn_abi = warn or strict or Bool(report)
         var orchestrator = BindgenOrchestrator(options.copy())
         if print_args:
             var values = List[ArcPointer[JSON]]()
@@ -196,15 +218,32 @@ def run_cli(args: List[String]) -> Int:
         if preprocessed:
             preprocessed_text = orchestrator.dump_preprocessed()
         var result = orchestrator.run()
-        # Complete the pipeline before publishing any binding or debug file.
-        if preprocessed:
-            Path(preprocessed.value()).write_text(preprocessed_text.value())
-        if diagnostics != "silent" and len(result.unit.diagnostics):
-            var text = diagnostic_text(result.unit, diagnostics) + "\n"
+        if report:
+            var fields = Dict[String, ArcPointer[JSON]]()
+            fields["declarations"] = ArcPointer(
+                JSON.integer(IntegerValue(len(result.mojo_module.decls)))
+            )
+            fields["abi_issues"] = ArcPointer(
+                JSON.integer(IntegerValue(len(result.abi_diagnostics)))
+            )
+            fields["diagnostics"] = ArcPointer(diagnostic_rows(result.unit, result.abi_diagnostics))
+            Path(report.value()).write_text(dump_json(JSON.object(fields^)) + "\n")
+        if not warn and not strict:
+            result.abi_diagnostics.clear()
+        if diagnostics != "silent" and (
+            Bool(result.unit.diagnostics)
+            or Bool(result.abi_diagnostics)
+            or Bool(diagnostics_output)
+        ):
+            var text = diagnostic_text(result.unit, diagnostics, result.abi_diagnostics) + "\n"
             if diagnostics_output:
                 Path(diagnostics_output.value()).write_text(text)
             else:
                 stderr(text)
+        if strict and result.abi_diagnostics:
+            return 1
+        if preprocessed:
+            Path(preprocessed.value()).write_text(preprocessed_text.value())
         if cir:
             Path(cir.value()).write_text(dumps_cir(result.unit))
         if mojo_ir:
@@ -216,6 +255,8 @@ def run_cli(args: List[String]) -> Int:
         if options.layout_test_output and result.layout_test_source:
             Path(options.layout_test_output.value()).write_text(result.layout_test_source.value())
         if warnings_as_errors:
+            if result.abi_diagnostics:
+                return 1
             for d in result.unit.diagnostics:
                 if d.severity == "warning":
                     return 1

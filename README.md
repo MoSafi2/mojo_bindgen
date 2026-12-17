@@ -297,3 +297,14 @@ Licensed under the **MIT License**. See [LICENSE](LICENSE).
 ---
 
 Contributing: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+### ABI diagnostics
+
+Use `--report report.json` for the mapped declaration count, ABI issue count
+and combined frontend and ABI diagnostics. `--strict-abi` exits with status 1
+before writing bindings if an unsupported function, callback alias or global
+would be stubbed. Inline declarations without a stable symbol are exempt.
+`--no-warn-abi` silences ABI warnings while keeping explicit reports complete.
+The Mojo API exposes `abi_diagnostics` on both result types. Set
+`MojoEmitOptions(strict_abi=True)` to fail generation on these issues.
+The unused `ffi_origin` option has been removed.

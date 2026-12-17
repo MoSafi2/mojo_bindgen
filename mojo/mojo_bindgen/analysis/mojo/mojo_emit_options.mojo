@@ -1,4 +1,4 @@
-from ...ir import LinkMode, PointerOrigin
+from ...ir import LinkMode
 
 
 struct MojoEmitOptions(Copyable, Movable):
@@ -8,7 +8,6 @@ struct MojoEmitOptions(Copyable, Movable):
     var emit_doc_comments: Bool
     var warn_abi: Bool
     var strict_abi: Bool
-    var ffi_origin: PointerOrigin
 
     def __init__(
         out self,
@@ -18,7 +17,6 @@ struct MojoEmitOptions(Copyable, Movable):
         emit_doc_comments: Bool = True,
         warn_abi: Bool = True,
         strict_abi: Bool = False,
-        ffi_origin: PointerOrigin = PointerOrigin.EXTERNAL,
     ):
         self.linking = linking
         self.library_path_hint = library_path_hint^
@@ -26,4 +24,3 @@ struct MojoEmitOptions(Copyable, Movable):
         self.emit_doc_comments = emit_doc_comments
         self.warn_abi = warn_abi
         self.strict_abi = strict_abi
-        self.ffi_origin = ffi_origin
