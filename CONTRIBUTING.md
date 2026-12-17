@@ -29,3 +29,7 @@ Keep the versions in `pixi.toml`, `mojo/mojo_bindgen/_version.mojo` and
 changes. A matching version tag triggers CI and publishes the tested Linux
 Conda package, Pixi manifest and SHA256SUMS to GitHub Releases. The release
 job uses the artifact built by CI from the tag.
+
+The CI workflow runs on PRs into main and pushes to `integration/**`. To run
+the full matrix on a selected branch after the workflow lands on main, use
+`gh workflow run ci.yml --ref BRANCH` or Run workflow in GitHub Actions.
