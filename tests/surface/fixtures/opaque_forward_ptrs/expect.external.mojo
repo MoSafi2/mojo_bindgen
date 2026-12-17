@@ -8,8 +8,8 @@ from std.ffi import external_call
 struct ofp_handle(Copyable, Movable):
     pass
 
-def ofp_open() abi("C") -> Optional[Pointer[ofp_handle, MutUntrackedOrigin]]:
+def ofp_open() abi(.c) -> Optional[Pointer[ofp_handle, MutUntrackedOrigin]]:
     return external_call["ofp_open", Optional[Pointer[ofp_handle, MutUntrackedOrigin]]]()
 
-def ofp_close(handle: Optional[Pointer[ofp_handle, MutUntrackedOrigin]]) abi("C") -> None:
+def ofp_close(handle: Optional[Pointer[ofp_handle, MutUntrackedOrigin]]) abi(.c) -> None:
     external_call["ofp_close", NoneType, Optional[Pointer[ofp_handle, MutUntrackedOrigin]]](handle)

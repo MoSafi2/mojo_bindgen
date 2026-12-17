@@ -4,8 +4,8 @@ def at_reset(
 def at_inc(
 def at_dec(
 def at_get(
-def at_addr() abi("C") -> Optional[Pointer[Atomic[c_int], MutUntrackedOrigin]]:
-def at_addr_const() abi("C") -> Optional[Pointer[Atomic[c_int], ImmUntrackedOrigin]]:
-def at_store_ptr(dst: Optional[Pointer[Atomic[c_int], MutUntrackedOrigin]], value: c_int) abi("C") -> None:
-def at_load_ptr(src: Optional[Pointer[Atomic[c_int], ImmUntrackedOrigin]]) abi("C") -> c_int:
-def at_inc_ptr(dst: Optional[Pointer[Atomic[c_int], MutUntrackedOrigin]]) abi("C") -> c_int:
+def at_addr() abi(.c) -> Optional[Pointer[Atomic[c_int], MutUntrackedOrigin]]:
+def at_addr_const() abi(.c) -> Optional[Pointer[Atomic[c_int], ImmUntrackedOrigin]]:
+def at_store_ptr(dst: Optional[Pointer[Atomic[c_int], MutUntrackedOrigin]], value: c_int) abi(.c) -> None:
+def at_load_ptr(src: Optional[Pointer[Atomic[c_int], ImmUntrackedOrigin]]) abi(.c) -> c_int:
+def at_inc_ptr(dst: Optional[Pointer[Atomic[c_int], MutUntrackedOrigin]]) abi(.c) -> c_int:

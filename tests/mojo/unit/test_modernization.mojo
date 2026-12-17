@@ -121,7 +121,7 @@ def test_direct_memory_returns_and_codec() raises:
     var result = generate_from_unit(_block())
     assert_true(_kind(result.mojo_module) == FunctionKind.EXTERN_DECLARATION)
     assert_true('@extern("c_make_block")' in result.bindings_source)
-    assert_true('def make_block() abi("C") -> Block:' in result.bindings_source)
+    assert_true("def make_block() abi(.c) -> Block:" in result.bindings_source)
     var encoded = dumps_mojo_ir(result.mojo_module)
     assert_equal(dumps_mojo_ir(loads_mojo_ir(encoded)), encoded)
     var options = MojoEmitOptions(linking=LinkMode.OWNED_DL_HANDLE)

@@ -7,7 +7,7 @@ from std.ffi import external_call
 
 comptime int32_t = Int32
 
-comptime cta_cb_t = def (value: int32_t) thin abi("C") -> int32_t
+comptime cta_cb_t = def (value: int32_t) thin abi(.c) -> int32_t
 
-def cta_install(cb: cta_cb_t) abi("C") -> None:
+def cta_install(cb: cta_cb_t) abi(.c) -> None:
     external_call["cta_install", NoneType, cta_cb_t](cb)

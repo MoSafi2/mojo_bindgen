@@ -1,4 +1,5 @@
 """Resolve callback names, dependency ordering and all printer-facing target facts."""
+from std.collections import Set
 from std.memory import ArcPointer
 from ..ir import *
 from ..analysis.traversal import validate_mojo_module
@@ -34,25 +35,25 @@ def _key(path: List[String]) -> String:
 
 struct _NormalizeState(Movable):
     var module: MojoModule
-    var reserved: Dict[String, Bool]
+    var reserved: Set[String]
     var storage_decls: List[StructDecl]
     var storage_names: Dict[String, String]
     var aliases: List[AliasDecl]
     var aliases_by_path: Dict[String, String]
-    var imports: Dict[String, Dict[String, Bool]]
-    var supports: Dict[String, Bool]
+    var imports: Dict[String, Set[String]]
+    var supports: Set[String]
 
     def __init__(out self, module: MojoModule):
         self.module = module.copy()
-        self.reserved = Dict[String, Bool]()
+        self.reserved = Set[String]()
         self.storage_decls = List[StructDecl]()
         self.storage_names = Dict[String, String]()
         self.aliases = List[AliasDecl]()
         self.aliases_by_path = Dict[String, String]()
-        self.imports = Dict[String, Dict[String, Bool]]()
-        self.supports = Dict[String, Bool]()
+        self.imports = Dict[String, Set[String]]()
+        self.supports = Set[String]()
         for d in module.decls:
-            self.reserved[_decl_name(d)] = True
+            self.reserved.add(_decl_name(d))
 
     def _ensure_alias(mut self, path: List[String], function: MojoFunctionPtr) raises -> String:
         var key = _key(path)
@@ -85,7 +86,7 @@ struct _NormalizeState(Movable):
         while name in self.reserved:
             name = base + "_" + String(suffix)
             suffix += 1
-        self.reserved[name] = True
+        self.reserved.add(name.copy())
         self.aliases_by_path[key] = name.copy()
         self.aliases.append(
             AliasDecl(
@@ -113,7 +114,7 @@ struct _NormalizeState(Movable):
             while name in self.reserved:
                 name = base + "_" + String(suffix)
                 suffix += 1
-            self.reserved[name] = True
+            self.reserved.add(name.copy())
             self.storage_names[key] = name.copy()
             var decl = StructDecl(name, align=v.align_bytes, align_decorator=v.align_bytes)
             decl.traits = [StructTraits.COPYABLE, StructTraits.MOVABLE]
@@ -337,11 +338,11 @@ struct _NormalizeState(Movable):
 
     def record_import(mut self, module: String, name: String) raises:
         if module not in self.imports:
-            self.imports[module] = Dict[String, Bool]()
-        self.imports[module][name] = True
+            self.imports[module] = Set[String]()
+        self.imports[module].add(name.copy())
 
     def support(mut self, kind: SupportDeclKind):
-        self.supports[kind.value()] = True
+        self.supports.add(kind.value())
 
     def type_imports(mut self, t: MojoType) raises:
         match t:
@@ -504,12 +505,12 @@ struct _NormalizeState(Movable):
         var result = ModuleDependencies()
         var ffi = List[String]()
         if "std.ffi" in self.imports:
-            var used = Dict[String, Bool]()
+            var used = Set[String]()
             var names = self.imports["std.ffi"].copy()
             for n in ["external_call", "DEFAULT_RTLD", "OwnedDLHandle", "_Global", "UnsafeUnion"]:
                 if n in names:
                     ffi.append(n.copy())
-                    used[n] = True
+                    used.add(n.copy())
             var c_names = List[String]()
             var rest = List[String]()
             for n in names:
@@ -523,8 +524,8 @@ struct _NormalizeState(Movable):
             ffi.extend(rest^)
         if len(ffi):
             result.imports.append(ModuleImport("std.ffi", ffi^))
-        var done = Dict[String, Bool]()
-        done["std.ffi"] = True
+        var done = Set[String]()
+        done.add("std.ffi")
         for module in [
             "std.sys.info",
             "std.memory",
@@ -532,7 +533,7 @@ struct _NormalizeState(Movable):
             "std.complex",
             "std.atomic",
         ]:
-            done[module] = True
+            done.add(module.copy())
             if module in self.imports:
                 var names = List[String]()
                 for n in self.imports[module]:

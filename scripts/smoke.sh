@@ -68,3 +68,12 @@ jq -e '.abi_issues >= 2 and any(.diagnostics[]; .stage == "abi" and .decl_id == 
 jq -e 'any(.[]; .stage == "abi")' warnings.json
 "$bg" names.h --std c11 --no-warn-abi --diagnostics json --diagnostics-output quiet.json >/dev/null
 jq -e 'all(.[]; .stage != "abi")' quiet.json
+cat >forward.h <<'HEADER'
+union Pending;
+extern union Pending *p;
+/// lowercase fragment
+int forward_call(union Pending *value);
+HEADER
+"$bg" forward.h -o generated/__init__.mojo
+grep -q 'struct Pending:' generated/__init__.mojo
+mojo precompile --Werror generated -o generated.mojoc
