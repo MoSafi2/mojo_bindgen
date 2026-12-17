@@ -18,19 +18,11 @@ All notable changes to this project are documented in this file.
 - Derive IR payload equality, share analysis facts and avoid retaining diagnostic
   snapshots during production generation. Verify finalized MojoIR before emission.
 
-- Make Mojo the production generator for both PyPI and Conda distributions under
-  the single `mojo-bindgen` package and command. Retain a Typer/Rich Python CLI
-  facade with help, completion, colors and native diagnostic presentation.
-- Keep the direct Mojo executable and importable Mojo library public. Remove
-  Python generation/staged APIs; retain the previous generator and its tests in
-  the isolated `legacy/python/` reference project.
-- Build Linux x86-64-v3 artifacts with stable Mojo 1.3.0.
-  Declare compiler/libclang runtime dependencies instead of copying LLVM into the
-  wheel. Continue testing generated bindings on Mojo 1.3.0 separately.
-- Run permanent native acceptance with Mojo TestSuite at O0/O3 and a parallel,
-  cached standard-library coordinator independent of pytest/Python bindgen.
-- Add installed-wheel/Conda, public API, relocation and stable FFI/layout release
-  gates. Tagged releases use immutable source revisions and checksummed assets.
+- Ship the native Mojo CLI and library as a Linux x86-64-v3 Conda package
+  with a checksum-pinned Pixi manifest. Remove the Python generator, CLI wrapper,
+  PyPI packaging, completion commands and Python development tools.
+- Run the Mojo TestSuite checks at O0 and O3 using Bash and Pixi. Keep the
+  frozen acceptance cases, C fixtures and isolated Mojo 1.3.0 compiler tests.
 
 - Add direct native header parsing and the public Mojo CLI,
   using the checksum-pinned shimless GitHub `libclang_mojo` 0.3.0 package.

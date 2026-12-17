@@ -51,7 +51,7 @@ Examples:
 - resolve effective per-function link mode into explicit call targets
 
 Primary implementation:
-- [normalize_mojo_module.py](/home/mohamed/Documents/Projects/mojo_bindgen/mojo_bindgen/codegen/normalize_mojo_module.py:49)
+- [normalize_mojo_module.mojo](../mojo/mojo_bindgen/codegen/normalize_mojo_module.mojo)
 
 ### 2. Lift function-signature types into named aliases when needed
 
@@ -113,6 +113,6 @@ The current public render path is:
 6. `render_mojo_module(module, options)` emits Mojo source
 
 Source:
-- [orchestrator.py](/home/mohamed/Documents/Projects/mojo_bindgen/mojo_bindgen/orchestrator.py:79)
+- [orchestrator.mojo](../mojo/mojo_bindgen/orchestrator.mojo)
 
 So normalization is the last structural rewrite stage before text emission.

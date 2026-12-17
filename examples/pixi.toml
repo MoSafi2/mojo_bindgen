@@ -3,13 +3,10 @@ name = "mojo-bindgen-examples"
 channels = ["conda-forge"]
 platforms = ["linux-64"]
 
-# Headers and runtime libraries only. Compilers stay in the root/native manifests.
+# Example headers and runtime libraries. Compilers live in the root workspace.
 [dependencies]
 cairo = "*"
 libpng = "*"
 libsqlite = "*"
 zlib = "*"
 pkg-config = "*"
-
-[tasks]
-test-native = "pixi run --manifest-path ../legacy/python/pixi.toml --locked example-parity"
