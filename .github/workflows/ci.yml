@@ -26,7 +26,7 @@ jobs:
         run: python scripts/check_release.py
 
   native:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v4
       - run: mkdir -p mojo/build/test-tmp

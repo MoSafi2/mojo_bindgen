@@ -150,7 +150,7 @@ class Builder:
                 probe = execute([compiler, "--version"], env=environment(prefix), timeout=30)
                 if probe.returncode or probe.timed_out:
                     raise RuntimeError(probe.stdout + probe.stderr)
-                required = "1.3.0.dev2026103105" if prefix == NATIVE else "1.2.0"
+                required = "1.3.0"
                 if f"Mojo {required} " not in probe.stdout:
                     raise RuntimeError(f"wrong compiler: expected {required}, got {probe.stdout}")
                 self._identities[prefix] = tree_digest(

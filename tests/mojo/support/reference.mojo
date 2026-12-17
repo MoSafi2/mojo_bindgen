@@ -23,8 +23,8 @@ def write_json(path: String, value: JSON) raises:
 
 
 def case_root(relative: String) -> String:
-    var leaf = String(relative[byte = relative.rfind("/") + 1 :])
-    return getenv("BINDGEN_TEST_WORK") + "/" + String(leaf[byte = 0 : leaf.find(".")])
+    var leaf = String(relative[byte = relative.rfind("/").value() + 1 :])
+    return getenv("BINDGEN_TEST_WORK") + "/" + String(leaf[byte = 0 : leaf.find(".").value()])
 
 
 def expand(text: String, work: String) -> String:
@@ -170,8 +170,7 @@ def check_case(relative: String) raises:
         if code == 0 and expected.has("expected_values"):
             var values = Dict[String, String]()
             for line in stdout.split("\n"):
-                var sep = line.find("|")
-                if sep >= 0:
+                if case .some(sep) = line.find("|"):
                     values[strip_whitespace(String(line[byte=0:sep]))] = strip_whitespace(
                         String(line[byte = sep + 1 :])
                     )

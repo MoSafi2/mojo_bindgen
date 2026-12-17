@@ -77,10 +77,10 @@ def primitive(ref source: Type) raises -> Optional[CType]:
         ik = IntKind.CHAR32
     var bits = Optional[Int]()
     if "_BitInt(" in spelling or "_ExtInt(" in spelling:
-        var start = spelling.find("(") + 1
+        var start = spelling.find("(").value() + 1
         var end = spelling.find(")")
-        if start > 0 and end > start:
-            bits = Int(String(spelling[byte=start:end]))
+        if end and end.value() > start:
+            bits = Int(String(spelling[byte = start : end.value()]))
             if not ik:
                 ik = IntKind.EXT_INT
     if ik:

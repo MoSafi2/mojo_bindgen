@@ -4,7 +4,7 @@ from ..type_walk import iter_type_nodes, TypeWalkOptions
 from ..mojo.type_mapping import exact_width_stdint_alias_type
 
 
-__enum AliasClass(Equatable, ImplicitlyCopyable, Movable):
+enum AliasClass(Equatable, ImplicitlyCopyable, Movable):
     case CALLBACK
     case ENUM
     case EXACT_WIDTH_STDINT

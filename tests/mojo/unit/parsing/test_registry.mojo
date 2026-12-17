@@ -22,7 +22,7 @@ def test_identity_and_registry_rollback() raises:
             assert_equal(v.name, "Node")
         case _:
             raise Error("rollback did not restore declaration")
-    var next = registry.begin(header)
+    _ = registry.begin(header)
     var finished = header.copy()
     finished.is_complete = True
     registry.publish(finished)

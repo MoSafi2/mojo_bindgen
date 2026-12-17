@@ -81,11 +81,12 @@ def sanitize(text: String, fallback: String) -> String:
     if not result:
         return fallback.copy()
     if result.as_bytes()[0] >= 48 and result.as_bytes()[0] <= 57:
-        result = "_" + result
+        var prefixed = "_" + result
+        result = prefixed^
     return result^
 
 
-__enum RecordState(Copyable, Movable):
+union RecordState(Copyable, Movable):
     case declared(Struct)
     case building(Struct)
     case completed(Struct)
@@ -180,7 +181,8 @@ struct RecordRegistry(Copyable, Movable):
             "anon_union_" if cursor.kind() == CursorKind.UNION_DECL else "anon_struct_"
         ) + String(ordinal)
         if stem:
-            result = stem + "__" + result
+            var prefixed = stem + "__" + result
+            result = prefixed^
         self.names[key] = result.copy()
         return result^
 

@@ -127,7 +127,7 @@ struct _Tracked(Movable):
         self.live[] -= 1
 
 
-__enum _LifetimeNode(Movable):
+union _LifetimeNode(Movable):
     case leaf(_Tracked)
     case owned(OwnedPointer[_LifetimeNode])
     case shared(ArcPointer[_LifetimeNode])

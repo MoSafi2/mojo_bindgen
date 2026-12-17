@@ -24,7 +24,7 @@ def check(channel):
         manifest = work / "pixi.toml"
         channels = [
             channel.resolve().as_uri(),
-            "https://conda.modular.com/max-nightly/",
+            "https://conda.modular.com/max/",
             "conda-forge",
         ]
         manifest.write_text(

@@ -191,7 +191,7 @@ def draw_composite_scene(cr: Optional[Pointer[cairo_t, MutUntrackedOrigin]]) rai
     cairo_mesh_pattern_set_corner_color_rgb(mesh, 2, 0.0, 0.0, 1.0)
     cairo_mesh_pattern_set_corner_color_rgba(mesh, 3, 1.0, 1.0, 0.0, 1.0)
     cairo_mesh_pattern_end_patch(mesh)
-    var patch_count = alloc(Layout[UInt32](count=1)).unsafe_leak()
+    var patch_count = alloc(Layout[UInt32](length=1)).unsafe_leak()
     _ok(
         "mesh_patch_count",
         cairo_mesh_pattern_get_patch_count(mesh, patch_count),
@@ -231,15 +231,15 @@ def draw_composite_scene(cr: Optional[Pointer[cairo_t, MutUntrackedOrigin]]) rai
     cairo_fill(cr)
 
     var rgba_pat = cairo_pattern_create_rgba(0.8, 0.1, 0.8, 0.6)
-    var sr = alloc(Layout[Float64](count=1)).unsafe_leak()
-    var sg = alloc(Layout[Float64](count=1)).unsafe_leak()
-    var sb = alloc(Layout[Float64](count=1)).unsafe_leak()
-    var sa = alloc(Layout[Float64](count=1)).unsafe_leak()
+    var sr = alloc(Layout[Float64](length=1)).unsafe_leak()
+    var sg = alloc(Layout[Float64](length=1)).unsafe_leak()
+    var sb = alloc(Layout[Float64](length=1)).unsafe_leak()
+    var sa = alloc(Layout[Float64](length=1)).unsafe_leak()
     _ok(
         "pattern_get_rgba",
         cairo_pattern_get_rgba(rgba_pat, sr, sg, sb, sa),
     )
-    var matrix = alloc(Layout[cairo_matrix_t](count=1)).unsafe_leak()
+    var matrix = alloc(Layout[cairo_matrix_t](length=1)).unsafe_leak()
     cairo_pattern_get_matrix(rgba_pat, matrix)
     cairo_pattern_set_matrix(
         rgba_pat,
@@ -248,23 +248,23 @@ def draw_composite_scene(cr: Optional[Pointer[cairo_t, MutUntrackedOrigin]]) rai
         ),
     )
     var surf_ptr = alloc(
-        Layout[Optional[Pointer[cairo_surface_t, MutUntrackedOrigin]]](count=1)
+        Layout[Optional[Pointer[cairo_surface_t, MutUntrackedOrigin]]](length=1)
     ).unsafe_leak()
     _ok("pattern_get_surface", cairo_pattern_get_surface(surface_pat, surf_ptr))
-    var x0 = alloc(Layout[Float64](count=1)).unsafe_leak()
-    var y0 = alloc(Layout[Float64](count=1)).unsafe_leak()
-    var x1 = alloc(Layout[Float64](count=1)).unsafe_leak()
-    var y1 = alloc(Layout[Float64](count=1)).unsafe_leak()
+    var x0 = alloc(Layout[Float64](length=1)).unsafe_leak()
+    var y0 = alloc(Layout[Float64](length=1)).unsafe_leak()
+    var x1 = alloc(Layout[Float64](length=1)).unsafe_leak()
+    var y1 = alloc(Layout[Float64](length=1)).unsafe_leak()
     _ok(
         "pattern_get_linear_points",
         cairo_pattern_get_linear_points(lin, x0, y0, x1, y1),
     )
-    var cx0 = alloc(Layout[Float64](count=1)).unsafe_leak()
-    var cy0 = alloc(Layout[Float64](count=1)).unsafe_leak()
-    var r0 = alloc(Layout[Float64](count=1)).unsafe_leak()
-    var cx1 = alloc(Layout[Float64](count=1)).unsafe_leak()
-    var cy1 = alloc(Layout[Float64](count=1)).unsafe_leak()
-    var r1 = alloc(Layout[Float64](count=1)).unsafe_leak()
+    var cx0 = alloc(Layout[Float64](length=1)).unsafe_leak()
+    var cy0 = alloc(Layout[Float64](length=1)).unsafe_leak()
+    var r0 = alloc(Layout[Float64](length=1)).unsafe_leak()
+    var cx1 = alloc(Layout[Float64](length=1)).unsafe_leak()
+    var cy1 = alloc(Layout[Float64](length=1)).unsafe_leak()
+    var r1 = alloc(Layout[Float64](length=1)).unsafe_leak()
     _ok(
         "pattern_get_radial_circles",
         cairo_pattern_get_radial_circles(rad, cx0, cy0, r0, cx1, cy1, r1),
@@ -506,7 +506,7 @@ def run_non_visual_object_checks() raises:
     cairo_font_options_destroy(opts2)
     cairo_font_options_destroy(opts)
 
-    var rect_storage = alloc(Layout[cairo_rectangle_int_t](count=1)).unsafe_leak()
+    var rect_storage = alloc(Layout[cairo_rectangle_int_t](length=1)).unsafe_leak()
     rect_storage[unsafe_offset=0] = cairo_rectangle_int_t(10, 10, 60, 60)
     var reg = cairo_region_create_rectangle(
         rebind[Optional[Pointer[cairo_rectangle_int_t, ImmUntrackedOrigin]]](
@@ -533,7 +533,7 @@ def run_non_visual_object_checks() raises:
         cairo_region_num_rectangles(reg_const) >= 0,
     )
 
-    var extents = alloc(Layout[cairo_rectangle_int_t](count=1)).unsafe_leak()
+    var extents = alloc(Layout[cairo_rectangle_int_t](length=1)).unsafe_leak()
     cairo_region_get_extents(reg_const, extents)
     extents.unsafe_free()
     var reg2 = cairo_region_copy(reg_const)

@@ -109,8 +109,7 @@ def run_cli(args: List[String]) -> Int:
                 options.header = flag^
                 continue
             var value: String
-            var eq = flag.find("=")
-            if eq >= 0:
+            if case .some(eq) = flag.find("="):
                 value = String(flag[byte = eq + 1 :])
                 var head = String(flag[byte=0:eq])
                 flag = head^
@@ -220,4 +219,4 @@ def run_cli(args: List[String]) -> Int:
 
 
 def _null() -> JSON:
-    return materialize[JSON.null]()
+    return JSON.null()

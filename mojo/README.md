@@ -26,8 +26,8 @@ packages under `mojo/build/payload/mojo/`. The facade and `native-exec` tasks se
 the development SDK in child processes. Installed executables discover their
 dependencies relative to their location. There is no second command or package name.
 
-The manifest pins **Mojo 1.3.0.dev2026103105 (dc62ab6d)** on Linux x86-64.
-Generated bindings are checked independently on **1.2.0** in `stable-tests`.
+The manifest pins **Mojo 1.3.0** on Linux x86-64.
+Generated bindings are checked independently on **1.3.0** in `stable-tests`.
 Never load a precompiled module from one compiler into the other. `format` and
 `format-check` use the pinned SDK's `mblack`, one file per invocation.
 
@@ -39,7 +39,7 @@ is that directory. The normal PATH command is the Typer/Rich facade. Both use th
 same generator, flags, diagnostic data and output algorithms.
 
 The Conda package installs `mojo_bindgen.mojoc` on the compiler's default import
-path. PyPI clients add `-I "$mojo_path"` when compiling against the exact nightly.
+path. PyPI clients add `-I "$mojo_path"` when compiling against Mojo 1.3.0.
 For a PyPI library client, point `MOJO_BINDGEN_CLANG_LIBRARY_PATH` at
 `clang/native/libclang.so` in the installation's site-packages, and set
 `MOJO_BINDGEN_CLANG_RESOURCE_DIR` to `$(dirname "$mojo_path")/lib/clang/18`.
@@ -72,8 +72,7 @@ returns a `BackendResult` containing `normalized_unit`, `mojo_module`,
 this API. The module tree mirrors the Python backend's analysis, facts, mapping,
 codegen, and layout-test boundaries.
 
-- Closed native payload enums represent the two stages. The pinned compiler
-  requires the `__enum` spelling; plain `enum` is rejected. Recursive enum types
+- Use `enum` for simple tags and `union` for cases carrying values. Recursive unions
   have explicit empty destructors to break lifecycle trait inference cycles.
 - Recursive children use standard `ArcPointer`; nominal record references contain
   names and declaration keys, never owned record definitions. Callback parameters
@@ -153,9 +152,9 @@ Artifacts go under `mojo/build/conda`. The complete runtime requires glibc 2.35+
 and x86-64-v3. `MOJO_BINDGEN_SOURCE_REVISION` renders immutable Git sources for
 release builds; local builds use the checkout. Neither command uploads packages.
 
-The wheel declares exact `mojo-compiler==1.3.0.dev2026103105` and
-`libclang==18.1.1` dependencies. Use Modular's nightly extra wheel index for the
-compiler. Conda maps these to its compiler/Clang packages instead; it does not
+The wheel declares exact `mojo-compiler==1.3.0` and
+`libclang==18.1.1` dependencies. Both are available on PyPI.
+Conda maps these to its compiler/Clang packages instead; it does not
 install pip's libclang into the same environment. LLVM and compiler shared
 libraries are supplied by dependencies. Our payload keeps only the executable,
 compiled Mojo modules, Clang resource headers and dependency notices.

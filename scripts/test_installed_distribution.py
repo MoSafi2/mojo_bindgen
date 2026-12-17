@@ -32,6 +32,8 @@ def clean_environment():
     for key in list(env):
         if key.startswith(("PIXI_", "CONDA_", "MODULAR_", "MOJO_BINDGEN_")) or key in (
             "PYTHONPATH",
+            "GITHUB_ACTIONS",
+            "FORCE_COLOR",
             "LD_LIBRARY_PATH",
             "CPATH",
             "CC",
@@ -78,8 +80,6 @@ def check(wheel):
                 "--disable-pip-version-check",
                 "install",
                 "--no-cache-dir",
-                "--extra-index-url",
-                "https://whl.modular.com/nightly/simple/",
                 wheel,
             ],
             cwd=work,
@@ -120,6 +120,7 @@ def check(wheel):
         shutil.copytree(payload, relocated)
         for name in (
             "libKGENCompilerRTShared.so",
+            "libLLVMSupport.so",
             "libMSupportGlobals.so",
             "libAsyncRTRuntimeGlobals.so",
         ):

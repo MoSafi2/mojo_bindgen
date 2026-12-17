@@ -8,7 +8,7 @@ from ..mojo.type_mapping import MapTypePass
 from ..mojo.mapping_support import try_map_type, field_display_name
 
 
-__enum RecordStorageKind(Equatable, ImplicitlyCopyable, Movable):
+enum RecordStorageKind(Equatable, ImplicitlyCopyable, Movable):
     case INCOMPLETE
     case UNION
     case TYPED

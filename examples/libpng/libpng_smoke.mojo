@@ -3,6 +3,7 @@
 import libpng_bindings as png
 from std.memory.alloc import alloc, Layout
 from std.ffi import c_uint, c_char
+from std.memory import OpaquePointer
 
 comptime IMAGE_W = 2
 comptime IMAGE_H = 2
@@ -39,7 +40,7 @@ def run_version_checks() raises:
 
 
 def run_write_roundtrip_checks() raises:
-    var pixels = alloc(Layout[UInt8](count=PIXEL_BYTES)).unsafe_leak()
+    var pixels = alloc(Layout[UInt8](length=PIXEL_BYTES)).unsafe_leak()
 
     # BGRA, four pixels, deterministic test pattern.
     pixels[unsafe_offset=0] = 0
@@ -61,7 +62,7 @@ def run_write_roundtrip_checks() raises:
     pixels[unsafe_offset=14] = 255
     pixels[unsafe_offset=15] = 255
 
-    var image_write = alloc(Layout[png.png_image](count=1)).unsafe_leak()
+    var image_write = alloc(Layout[png.png_image](length=1)).unsafe_leak()
     image_write[unsafe_offset=0] = png.png_image(
         opaque=Optional[Pointer[png.png_control, MutUntrackedOrigin]](),
         version=c_uint(png.PNG_IMAGE_VERSION),
@@ -84,7 +85,7 @@ def run_write_roundtrip_checks() raises:
     )
     _assert("libpng.write_to_file", write_ok != 0)
 
-    var image_read = alloc(Layout[png.png_image](count=1)).unsafe_leak()
+    var image_read = alloc(Layout[png.png_image](length=1)).unsafe_leak()
     image_read[unsafe_offset=0] = png.png_image(
         opaque=Optional[Pointer[png.png_control, MutUntrackedOrigin]](),
         version=c_uint(png.PNG_IMAGE_VERSION),
@@ -102,7 +103,7 @@ def run_write_roundtrip_checks() raises:
     _assert("libpng.read_height", image_read[unsafe_offset=0].height == UInt32(IMAGE_H))
 
     image_read[unsafe_offset=0].format = UInt32(png.PNG_FORMAT_BGRA)
-    var out_pixels = alloc(Layout[UInt8](count=PIXEL_BYTES)).unsafe_leak()
+    var out_pixels = alloc(Layout[UInt8](length=PIXEL_BYTES)).unsafe_leak()
     var finish_ok = png.png_image_finish_read(
         image_read,
         png.png_const_colorp(),
@@ -121,7 +122,7 @@ def run_write_roundtrip_checks() raises:
 
 
 def run_memory_roundtrip_checks() raises:
-    var pixels = alloc(Layout[UInt8](count=PIXEL_BYTES)).unsafe_leak()
+    var pixels = alloc(Layout[UInt8](length=PIXEL_BYTES)).unsafe_leak()
 
     # BGRA, four pixels, deterministic test pattern.
     pixels[unsafe_offset=0] = 0
@@ -142,7 +143,7 @@ def run_memory_roundtrip_checks() raises:
     pixels[unsafe_offset=15] = 255
 
     # Build a writer-side png_image matching run_write_roundtrip_checks().
-    var image_write = alloc(Layout[png.png_image](count=1)).unsafe_leak()
+    var image_write = alloc(Layout[png.png_image](length=1)).unsafe_leak()
     image_write[unsafe_offset=0] = png.png_image(
         opaque=Optional[Pointer[png.png_control, MutUntrackedOrigin]](),
         version=c_uint(png.PNG_IMAGE_VERSION),
@@ -157,7 +158,7 @@ def run_memory_roundtrip_checks() raises:
 
     # Exercise png_image_write_to_memory with both a NULL memory pointer
     # (size query) and a real memory buffer (actual write).
-    var memory_bytes_out = alloc(Layout[png.png_alloc_size_t](count=1)).unsafe_leak()
+    var memory_bytes_out = alloc(Layout[png.png_alloc_size_t](length=1)).unsafe_leak()
     var write_size_ok = png.png_image_write_to_memory(
         image_write,
         Optional[OpaquePointer[mut=True, MutUntrackedOrigin]](),
@@ -170,7 +171,7 @@ def run_memory_roundtrip_checks() raises:
     _assert("libpng.write_to_memory_size", write_size_ok != 0)
     _assert("libpng.write_to_memory_size_nonzero", memory_bytes_out[unsafe_offset=0] > 0)
 
-    var png_bytes = alloc(Layout[UInt8](count=Int(memory_bytes_out[unsafe_offset=0]))).unsafe_leak()
+    var png_bytes = alloc(Layout[UInt8](length=Int(memory_bytes_out[unsafe_offset=0]))).unsafe_leak()
     var write_ok = png.png_image_write_to_memory(
         image_write,
         rebind[OpaquePointer[mut=True, MutUntrackedOrigin]](png_bytes),
@@ -182,7 +183,7 @@ def run_memory_roundtrip_checks() raises:
     )
     _assert("libpng.write_to_memory", write_ok != 0)
 
-    var image_read = alloc(Layout[png.png_image](count=1)).unsafe_leak()
+    var image_read = alloc(Layout[png.png_image](length=1)).unsafe_leak()
     image_read[unsafe_offset=0] = png.png_image(
         opaque=Optional[Pointer[png.png_control, MutUntrackedOrigin]](),
         version=UInt32(png.PNG_IMAGE_VERSION),
@@ -203,7 +204,7 @@ def run_memory_roundtrip_checks() raises:
     _assert("libpng.begin_read_from_memory", begin_ok != 0)
     image_read[unsafe_offset=0].format = UInt32(png.PNG_FORMAT_BGRA)
 
-    var out_pixels = alloc(Layout[UInt8](count=PIXEL_BYTES)).unsafe_leak()
+    var out_pixels = alloc(Layout[UInt8](length=PIXEL_BYTES)).unsafe_leak()
     var finish_ok = png.png_image_finish_read(
         image_read,
         png.png_const_colorp(),
@@ -227,7 +228,7 @@ def run_alpha_removal_compositing_checks() raises:
     # Re-read the file produced in run_write_roundtrip_checks() and request
     # RGB output (no alpha). Then confirm compositing with a deterministic
     # background color.
-    var image_read = alloc(Layout[png.png_image](count=1)).unsafe_leak()
+    var image_read = alloc(Layout[png.png_image](length=1)).unsafe_leak()
     image_read[unsafe_offset=0] = png.png_image(
         opaque=Optional[Pointer[png.png_control, MutUntrackedOrigin]](),
         version=UInt32(png.PNG_IMAGE_VERSION),
@@ -246,11 +247,11 @@ def run_alpha_removal_compositing_checks() raises:
 
     image_read[unsafe_offset=0].format = UInt32(png.PNG_FORMAT_RGB)
 
-    var background = alloc(Layout[png.png_color_struct](count=1)).unsafe_leak()
+    var background = alloc(Layout[png.png_color_struct](length=1)).unsafe_leak()
     background[unsafe_offset=0] = png.png_color_struct(red=7, green=11, blue=13)
     var background_ptr = rebind[Pointer[png.png_color_struct, ImmUntrackedOrigin]](background)
 
-    var out_rgb = alloc(Layout[UInt8](count=IMAGE_W * IMAGE_H * 3)).unsafe_leak()
+    var out_rgb = alloc(Layout[UInt8](length=IMAGE_W * IMAGE_H * 3)).unsafe_leak()
     var finish_ok = png.png_image_finish_read(
         image_read,
         background_ptr,
@@ -315,7 +316,7 @@ def run_transform_and_options_checks() raises:
         Int32(png.PNG_RESOLUTION_METER),
     )
 
-    var text_entry = alloc(Layout[png.png_text_struct](count=1)).unsafe_leak()
+    var text_entry = alloc(Layout[png.png_text_struct](length=1)).unsafe_leak()
     text_entry[unsafe_offset=0] = png.png_text_struct(
         compression=Int32(png.PNG_TEXT_COMPRESSION_NONE),
         key=_cstr_mut("Comment"),
@@ -334,13 +335,13 @@ def run_transform_and_options_checks() raises:
         1,
     )
 
-    var get_w = alloc(Layout[UInt32](count=1)).unsafe_leak()
-    var get_h = alloc(Layout[UInt32](count=1)).unsafe_leak()
-    var get_bd = alloc(Layout[Int32](count=1)).unsafe_leak()
-    var get_ct = alloc(Layout[Int32](count=1)).unsafe_leak()
-    var get_interlace = alloc(Layout[Int32](count=1)).unsafe_leak()
-    var get_compression = alloc(Layout[Int32](count=1)).unsafe_leak()
-    var get_filter = alloc(Layout[Int32](count=1)).unsafe_leak()
+    var get_w = alloc(Layout[UInt32](length=1)).unsafe_leak()
+    var get_h = alloc(Layout[UInt32](length=1)).unsafe_leak()
+    var get_bd = alloc(Layout[Int32](length=1)).unsafe_leak()
+    var get_ct = alloc(Layout[Int32](length=1)).unsafe_leak()
+    var get_interlace = alloc(Layout[Int32](length=1)).unsafe_leak()
+    var get_compression = alloc(Layout[Int32](length=1)).unsafe_leak()
+    var get_filter = alloc(Layout[Int32](length=1)).unsafe_leak()
 
     var ihdr_valid = png.png_get_IHDR(
         png_const_ptr,
@@ -362,23 +363,23 @@ def run_transform_and_options_checks() raises:
         get_ct[unsafe_offset=0] == Int32(png.PNG_COLOR_TYPE_RGB_ALPHA),
     )
 
-    var res_x = alloc(Layout[UInt32](count=1)).unsafe_leak()
-    var res_y = alloc(Layout[UInt32](count=1)).unsafe_leak()
-    var unit_type = alloc(Layout[Int32](count=1)).unsafe_leak()
+    var res_x = alloc(Layout[UInt32](length=1)).unsafe_leak()
+    var res_y = alloc(Layout[UInt32](length=1)).unsafe_leak()
+    var unit_type = alloc(Layout[Int32](length=1)).unsafe_leak()
     var phys_valid = png.png_get_pHYs(png_const_ptr, info_const_ptr, res_x, res_y, unit_type)
     _assert("libpng.get_phys_valid", phys_valid != 0)
     _assert("libpng.get_phys_x", res_x[unsafe_offset=0] == 3780)
     _assert("libpng.get_phys_y", res_y[unsafe_offset=0] == 3780)
     _assert("libpng.get_phys_unit", unit_type[unsafe_offset=0] == Int32(png.PNG_RESOLUTION_METER))
 
-    var out_text = alloc(Layout[png.png_textp](count=1)).unsafe_leak()
-    var out_count = alloc(Layout[Int32](count=1)).unsafe_leak()
+    var out_text = alloc(Layout[png.png_textp](length=1)).unsafe_leak()
+    var out_count = alloc(Layout[Int32](length=1)).unsafe_leak()
     var text_count = png.png_get_text(png_const_ptr, info_ptr, out_text, out_count)
     _assert("libpng.get_text_count", text_count >= 1)
     _assert("libpng.get_text_num", out_count[unsafe_offset=0] >= 1)
 
-    var png_ptr_ptr = alloc(Layout[png.png_structp](count=1)).unsafe_leak()
-    var info_ptr_ptr = alloc(Layout[png.png_infop](count=1)).unsafe_leak()
+    var png_ptr_ptr = alloc(Layout[png.png_structp](length=1)).unsafe_leak()
+    var info_ptr_ptr = alloc(Layout[png.png_infop](length=1)).unsafe_leak()
     png_ptr_ptr[unsafe_offset=0] = png_ptr
     info_ptr_ptr[unsafe_offset=0] = info_ptr
     png.png_destroy_write_struct(png_ptr_ptr, info_ptr_ptr)
@@ -386,12 +387,12 @@ def run_transform_and_options_checks() raises:
 
 
 def run_lightweight_struct_api_checks() raises:
-    var palette = alloc(Layout[png.png_color_struct](count=256)).unsafe_leak()
+    var palette = alloc(Layout[png.png_color_struct](length=256)).unsafe_leak()
     png.png_build_grayscale_palette(8, palette)
     _assert("libpng.palette_first_black", palette[unsafe_offset=0].red == 0)
     _assert("libpng.palette_last_white", palette[unsafe_offset=255].red == 255)
 
-    var sig = alloc(Layout[UInt8](count=8)).unsafe_leak()
+    var sig = alloc(Layout[UInt8](length=8)).unsafe_leak()
     sig[unsafe_offset=0] = 137
     sig[unsafe_offset=1] = 80
     sig[unsafe_offset=2] = 78
