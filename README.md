@@ -77,15 +77,22 @@ mojo-bindgen include/mylib.h \
 
 Add sibling public headers with repeated `--public-header`. The primary header
 and public headers are included in an internal umbrella header. Transitive
-`#include` files are parsed by Clang and can still contribute declarations
-because source-file filtering is not applied yet:
+`#include` files are parsed by Clang and contribute declarations by default.
+Use `--header-scope public` to select declarations from the listed headers.
 
 ```bash
 mojo-bindgen include/mylib.h \
-  --public-header include/mylib_extra.h \
+  --public-header include/mylib_extra.h --header-scope public \
   -I ./include \
   -o mylib_bindings.mojo
 ```
+
+Repeat `--allowlist NAME` to select exact C names or `--blocklist NAME` to
+exclude declarations. Blocking takes precedence when selecting roots.
+Required types and constants are retained even when blocked or declared
+in transitive headers. Selecting an enumerator retains its whole enum.
+The library equivalents are `BindgenOptions.public_only`, `allowlist`, and
+`blocklist`. Filtering happens after parsing, so Clang still checks includes.
 
 By default the parser uses `-std=gnu11` when no C standard is provided. Pin a
 standard explicitly if your header requires one:
@@ -210,8 +217,8 @@ verify emitted layouts and symbols against your target toolchain.
   may lead to symbol mismatches at runtime.
 - **Public-header model:** the primary header and any `--public-header` values
   are included in an internal umbrella header. Transitive `#include` files are
-  also visible to Clang and may contribute declarations because source-file
-  filtering is not applied yet.
+  visible to Clang in both scopes. Use `--header-scope all` (the default)
+  to include their declarations.
 
 ## Real-world examples
 

@@ -22,6 +22,7 @@ def help_text() -> String:
 Generate Mojo FFI from C headers using libclang.
 
 Input: --public-header PATH (repeat)
+Selection: --header-scope all|public, --allowlist NAME, --blocklist NAME (repeat)
 Clang: --clang-arg FLAG, -I/--include PATH, -D/--define NAME[=VALUE],
        -U/--undefine NAME, --std STD, --target TRIPLE, --sysroot PATH
 Output: -o/--output PATH, --layout-tests PATH, --no-doc-comments
@@ -148,6 +149,14 @@ def run_cli(args: List[String]) -> Int:
                 i += 1
             if flag == "--public-header":
                 options.include_headers.append(value^)
+            elif flag == "--header-scope":
+                if value != "all" and value != "public":
+                    raise Error("--header-scope must be all or public")
+                options.public_only = value == "public"
+            elif flag == "--allowlist":
+                options.allowlist.append(value^)
+            elif flag == "--blocklist":
+                options.blocklist.append(value^)
             elif flag == "--clang-arg":
                 clang.raw_args.append(value^)
             elif flag == "-I" or flag == "--include":
