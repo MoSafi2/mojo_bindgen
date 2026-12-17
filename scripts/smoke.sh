@@ -104,3 +104,4 @@ for opt in 0 3; do
     mojo build --Werror -O"$opt" check.mojo -Xlinker "$PWD/promotion.o" -o check
     ./check
 done
+bash "$root/scripts/check_aggregates.sh" "$bg"

@@ -112,7 +112,38 @@ struct CABIQueries(Movable):
             source and target and source.value() == target.value() and not contains_storage(mapped)
         )
 
-    def signature_reason(mut self, function: Function) raises -> Optional[String]:
+    def scalar_union(self, t: CType) raises -> Bool:
+        # Only the tested integer-class UnsafeUnion[c_int, c_float] layout.
+        var core = peel_layout_wrappers(t)
+        if case .struct_ref(v) = core:
+            if not v.is_union or v.decl_id not in self.context[].indexes.records_by_decl_id:
+                return False
+            ref record = self.context[].indexes.records_by_decl_id[v.decl_id]
+            if (
+                not record.is_complete
+                or record.is_packed
+                or record.requested_align_bytes
+                or record.size_bytes != 4
+                or record.align_bytes != 4
+                or len(record.fields) != 2
+            ):
+                return False
+            for field in record.fields:
+                if (
+                    field.is_bitfield
+                    or field.byte_offset != 0
+                    or field.size_bytes != 4
+                    or not self.scalar(field.type[])
+                ):
+                    return False
+            if case .int_type(i) = record.fields[0].type[]:
+                if case .float_type(f) = record.fields[1].type[]:
+                    return i.int_kind == IntKind.INT and f.float_kind == FloatKind.FLOAT
+        return False
+
+    def signature_reason(
+        mut self, function: Function, direct: Bool = False
+    ) raises -> Optional[String]:
         if not function.has_prototype:
             return String("function has no C prototype")
         if not self.context[].target_queries.supported_c_abi():
@@ -120,7 +151,7 @@ struct CABIQueries(Movable):
         var ret = peel_layout_wrappers(function.ret[])
         if case .c_array(_) = ret:
             return String("return type is an array")
-        if not self.type(function.ret[]).eligible:
+        if not self.type(function.ret[]).eligible and not (direct and self.scalar_union(ret)):
             return String("return type has no proven C ABI-compatible Mojo representation")
         for i in range(len(function.params)):
             var t = peel_layout_wrappers(
@@ -130,7 +161,7 @@ struct CABIQueries(Movable):
                 return String("parameter " + String(i) + " is an undecayed array")
             if case .void_type(_) = t:
                 return String("parameter " + String(i) + " is void")
-            if not self.type(t).eligible:
+            if not self.type(t).eligible and not (direct and self.scalar_union(t)):
                 return String(
                     "parameter " + String(i) + " has no proven C ABI-compatible Mojo representation"
                 )
@@ -182,11 +213,21 @@ struct CABIQueries(Movable):
             case _:
                 return self.type(core).eligible
 
-    def memory_return_eligible(mut self, function: Function) raises -> Bool:
-        var result = self.type(function.ret[])
-        if not result.eligible or not result.contains_array or not self.extern_type(function.ret[]):
+    def needs_extern(mut self, function: Function) raises -> Bool:
+        var requires_extern = self.scalar_union(function.ret[])
+        if not requires_extern:
+            requires_extern = self.type(function.ret[]).contains_array
+        if not requires_extern:
+            for param in function.params:
+                if self.scalar_union(param.type[]):
+                    requires_extern = True
+                    break
+        if not requires_extern:
+            return False
+        if not self.scalar_union(function.ret[]) and not self.extern_type(function.ret[]):
             return False
         for param in function.params:
-            if not self.extern_type(parameter_type(param.type[], self.context[].unit[].target_abi)):
+            var t = parameter_type(param.type[], self.context[].unit[].target_abi)
+            if not self.scalar_union(t) and not self.extern_type(t):
                 return False
         return True
