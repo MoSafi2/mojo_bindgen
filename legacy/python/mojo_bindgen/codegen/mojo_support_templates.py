@@ -157,8 +157,8 @@ _VARIADIC_HELPERS = """def _bindgen_check_vararg[T: AnyType]():
     # Qualified reflection names identify std pointer families without accepting
     # user structs named Pointer/Optional. Restrict pointers to generic address space.
     comptime name = reflect[T].name[qualified_builtins=True]()
-    comptime pointer = name.startswith("std.memory.pointer.Pointer[") and name.endswith(", 0]")
-    comptime nullable_pointer = name.startswith("std.collections.optional.Optional[std.memory.pointer.Pointer[") and name.endswith(", 0]]")
+    comptime pointer = name.startswith("std.memory.pointer.Pointer[") and name.endswith(", {0}]")
+    comptime nullable_pointer = name.startswith("std.collections.optional.Optional[std.memory.pointer.Pointer[") and name.endswith(", {0}]]")
     comptime assert (
         T == c_int or T == c_uint or T == c_long or T == c_ulong
         or T == c_long_long or T == c_ulong_long or T == c_double
