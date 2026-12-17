@@ -270,9 +270,15 @@ struct MojoIRPrinter(Copyable, Movable):
             b.add('"""')
             # Preserve the source text below a valid Mojo summary if C docs are fragments.
             var summary = strip_whitespace(lines[0])
-            if (summary and (97 <= summary.as_bytes()[0] <= 122 or not (
-                summary.endswith(".") or summary.endswith("?") or summary.endswith("!") or summary.endswith("`")
-            ))):
+            if summary and (
+                97 <= summary.as_bytes()[0] <= 122
+                or not (
+                    summary.endswith(".")
+                    or summary.endswith("?")
+                    or summary.endswith("!")
+                    or summary.endswith("`")
+                )
+            ):
                 b.add("C API.")
                 b.add("")
         for line in lines:
