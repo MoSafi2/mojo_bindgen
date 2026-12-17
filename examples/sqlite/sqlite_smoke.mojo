@@ -1,5 +1,6 @@
 import sqlite3_bindings as sql
 from std.ffi import c_int, c_char
+from std.memory import OpaquePointer
 from std.memory.alloc import alloc, Layout
 
 
@@ -53,7 +54,7 @@ def _check_db_rc(label: String, db: Pointer[sql.sqlite3, MutUntrackedOrigin], rc
 
 def _open_memory() raises -> Pointer[sql.sqlite3, MutUntrackedOrigin]:
     var ppDb = alloc(
-        Layout[Optional[Pointer[sql.sqlite3, MutUntrackedOrigin]]](count=1)
+        Layout[Optional[Pointer[sql.sqlite3, MutUntrackedOrigin]]](length=1)
     ).unsafe_leak()
     var rc = sql.sqlite3_open_v2(
         _cstr(":memory:\0"),
@@ -79,7 +80,7 @@ def _exec(
         _cstr(s),
         _ignore_exec_row,
         Optional[OpaquePointer[mut=True, MutUntrackedOrigin]](),
-        alloc(Layout[Optional[Pointer[c_char, MutUntrackedOrigin]]](count=1)).unsafe_leak(),
+        alloc(Layout[Optional[Pointer[c_char, MutUntrackedOrigin]]](length=1)).unsafe_leak(),
     )
     _check_db_rc(label, db, rc)
 
@@ -90,14 +91,14 @@ def _prepare(
     label: String,
 ) raises -> Pointer[sql.sqlite3_stmt, MutUntrackedOrigin]:
     var pp = alloc(
-        Layout[Optional[Pointer[sql.sqlite3_stmt, MutUntrackedOrigin]]](count=1)
+        Layout[Optional[Pointer[sql.sqlite3_stmt, MutUntrackedOrigin]]](length=1)
     ).unsafe_leak()
     var rc = sql.sqlite3_prepare_v2(
         db,
         _cstr(s),
         -1,
         pp,
-        alloc(Layout[Optional[Pointer[c_char, ImmUntrackedOrigin]]](count=1)).unsafe_leak(),
+        alloc(Layout[Optional[Pointer[c_char, ImmUntrackedOrigin]]](length=1)).unsafe_leak(),
     )
     _check_db_rc(label, db, rc)
     return pp[unsafe_offset=0].value()
@@ -202,7 +203,7 @@ def run_blob_roundtrip(db: Pointer[sql.sqlite3, MutUntrackedOrigin]) raises:
 
     var stmt = _prepare(db, "INSERT INTO b(v) VALUES (?);\0", "blob.prepare")
 
-    var buf = alloc(Layout[UInt8](count=4)).unsafe_leak()
+    var buf = alloc(Layout[UInt8](length=4)).unsafe_leak()
     buf[unsafe_offset=0] = 1
     buf[unsafe_offset=1] = 2
     buf[unsafe_offset=2] = 3

@@ -13,7 +13,7 @@ All notable changes to this project are documented in this file.
 - Preserve const array element qualifiers and apply C parameter decay explicitly.
   Extend C-backed runtime coverage for opaque storage, complex values and arrays.
 
-- Emit Mojo 1.2-compatible direct C declarations for eligible fixed-array record
+- Emit Mojo 1.3-compatible direct C declarations for eligible fixed-array record
   returns, retaining conservative layout checks and dynamic-loading restrictions.
 - Derive IR payload equality, share analysis facts and avoid retaining diagnostic
   snapshots during production generation. Verify finalized MojoIR before emission.
@@ -24,16 +24,16 @@ All notable changes to this project are documented in this file.
 - Keep the direct Mojo executable and importable Mojo library public. Remove
   Python generation/staged APIs; retain the previous generator and its tests in
   the isolated `legacy/python/` reference project.
-- Build Linux x86-64-v3 artifacts with the exact 1.3.0.dev2026103105 nightly.
+- Build Linux x86-64-v3 artifacts with stable Mojo 1.3.0.
   Declare compiler/libclang runtime dependencies instead of copying LLVM into the
-  wheel. Continue testing generated bindings on Mojo 1.2.0 separately.
+  wheel. Continue testing generated bindings on Mojo 1.3.0 separately.
 - Run permanent native acceptance with Mojo TestSuite at O0/O3 and a parallel,
   cached standard-library coordinator independent of pytest/Python bindgen.
 - Add installed-wheel/Conda, public API, relocation and stable FFI/layout release
   gates. Tagged releases use immutable source revisions and checksummed assets.
 
 - Add direct native header parsing and the public Mojo CLI,
-  using the checksum-pinned shimless GitHub `libclang_mojo` nightly package.
+  using the checksum-pinned shimless GitHub `libclang_mojo` 0.3.0 package.
 - Preserve recursive IR and exact source parity; add native frontend, CLI, target,
   ownership and example/runtime comparisons and installed Conda checks.
 - Diagnose unsupported non-default calling conventions in both implementations

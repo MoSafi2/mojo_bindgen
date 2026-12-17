@@ -78,8 +78,6 @@ def check(wheel):
                 "--disable-pip-version-check",
                 "install",
                 "--no-cache-dir",
-                "--extra-index-url",
-                "https://whl.modular.com/nightly/simple/",
                 wheel,
             ],
             cwd=work,

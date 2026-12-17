@@ -6,8 +6,8 @@ from ._numbers import IntegerValue, float_text, parse_float
 from std.utils.numerics import isnan, isinf
 
 
-__enum JSON(Copyable, Movable):
-    case null
+union JSON(Copyable, Movable):
+    case null()
     case boolean(Bool)
     case integer(IntegerValue)
     case floating(Float64)
@@ -60,7 +60,7 @@ __enum JSON(Copyable, Movable):
 
     def is_null(self) -> Bool:
         match self:
-            case .null:
+            case .null():
                 return True
             case _:
                 return False
@@ -121,7 +121,7 @@ def quote(text: String) -> String:
 
 def dump_json(value: JSON) -> String:
     match value:
-        case .null:
+        case .null():
             return String("null")
         case .boolean(v):
             return String("true" if v else "false")
@@ -285,7 +285,7 @@ struct _Parser(Movable):
         if ch == 110:
             for c in "null".codepoints():
                 self._take(Int(c))
-            return materialize[JSON.null]()
+            return JSON.null()
         var number = String()
         if ch == 45:
             number += "-"

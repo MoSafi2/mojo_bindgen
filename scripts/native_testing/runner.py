@@ -18,13 +18,13 @@ from .integration import prepare_and_run
 SUMMARY = re.compile(
     r"^Summary \[.*?\] (\d+) tests run: (\d+) passed , (\d+) failed , (\d+) skipped\s*$", re.M
 )
-CASE = re.compile(r"^\s+(PASS|FAIL|SKIP) \[.*?\] (test_\w+)\s*$", re.M)
+CASE = re.compile(r"^\s+(PASS|FAIL|SKIP) \[.*?\] (test_\w+)\s*$", re.M | re.I)
 
 
 def parse_report(text, *, listing=False):
     text = re.sub(r"\x1b\[[0-9;]*[mK]", "", text)
     summaries = SUMMARY.findall(text)
-    cases = CASE.findall(text)
+    cases = [(status.upper(), name) for status, name in CASE.findall(text)]
     if len(summaries) != 1:
         raise ValueError("missing or ambiguous TestSuite summary")
     total, passed, failed, skipped = map(int, summaries[0])

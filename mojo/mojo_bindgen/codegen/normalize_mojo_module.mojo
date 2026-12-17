@@ -356,6 +356,8 @@ struct _NormalizeState(Movable):
             case .mojo_pointer(v):
                 if v.pointee:
                     self.type_imports(v.pointee.value().ptr()[])
+                else:
+                    self.record_import("std.memory", "OpaquePointer")
             case .mojo_array(v):
                 self.type_imports(v.element.ptr()[])
             case .parametric_type(v):

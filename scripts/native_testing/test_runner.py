@@ -22,6 +22,10 @@ class ReportTests(unittest.TestCase):
     def test_valid_report(self):
         self.assertEqual(parse_report(self.report()), [("PASS", "test_one"), ("SKIP", "test_two")])
 
+    def test_stable_mojo_reports_lowercase_outcomes(self):
+        text = self.report().replace("PASS", "pass").replace("SKIP", "skip")
+        self.assertEqual(parse_report(text), [("PASS", "test_one"), ("SKIP", "test_two")])
+
     def test_rejects_empty_truncated_duplicate_and_inconsistent_reports(self):
         for text in (
             "",

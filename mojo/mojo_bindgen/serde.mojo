@@ -745,7 +745,7 @@ def _decode_optional_arcpointer_cconstexpr(value: JSON) raises -> Optional[ArcPo
 def _encode_optional_arcpointer_cconstexpr(value: Optional[ArcPointer[CConstExpr]]) -> JSON:
     if value:
         return encode_c_expr(value.value().ptr()[])
-    return materialize[JSON.null]()
+    return JSON.null()
 
 
 def _decode_optional_arcpointer_ctype(value: JSON) raises -> Optional[ArcPointer[CType]]:
@@ -757,7 +757,7 @@ def _decode_optional_arcpointer_ctype(value: JSON) raises -> Optional[ArcPointer
 def _encode_optional_arcpointer_ctype(value: Optional[ArcPointer[CType]]) -> JSON:
     if value:
         return encode_c_type(value.value().ptr()[])
-    return materialize[JSON.null]()
+    return JSON.null()
 
 
 def _decode_optional_arcpointer_mojoconstexpr(
@@ -771,7 +771,7 @@ def _decode_optional_arcpointer_mojoconstexpr(
 def _encode_optional_arcpointer_mojoconstexpr(value: Optional[ArcPointer[MojoConstExpr]]) -> JSON:
     if value:
         return encode_mojo_expr(value.value().ptr()[])
-    return materialize[JSON.null]()
+    return JSON.null()
 
 
 def _decode_optional_arcpointer_mojotype(value: JSON) raises -> Optional[ArcPointer[MojoType]]:
@@ -783,7 +783,7 @@ def _decode_optional_arcpointer_mojotype(value: JSON) raises -> Optional[ArcPoin
 def _encode_optional_arcpointer_mojotype(value: Optional[ArcPointer[MojoType]]) -> JSON:
     if value:
         return encode_mojo_type(value.value().ptr()[])
-    return materialize[JSON.null]()
+    return JSON.null()
 
 
 def _decode_optional_doccomment(value: JSON) raises -> Optional[DocComment]:
@@ -795,7 +795,7 @@ def _decode_optional_doccomment(value: JSON) raises -> Optional[DocComment]:
 def _encode_optional_doccomment(value: Optional[DocComment]) -> JSON:
     if value:
         return _encode_doccomment(value.value())
-    return materialize[JSON.null]()
+    return JSON.null()
 
 
 def _decode_optional_fampattern(value: JSON) raises -> Optional[FamPattern]:
@@ -807,7 +807,7 @@ def _decode_optional_fampattern(value: JSON) raises -> Optional[FamPattern]:
 def _encode_optional_fampattern(value: Optional[FamPattern]) -> JSON:
     if value:
         return JSON.string(value.value().value())
-    return materialize[JSON.null]()
+    return JSON.null()
 
 
 def _decode_optional_flexibletail(value: JSON) raises -> Optional[FlexibleTail]:
@@ -819,7 +819,7 @@ def _decode_optional_flexibletail(value: JSON) raises -> Optional[FlexibleTail]:
 def _encode_optional_flexibletail(value: Optional[FlexibleTail]) -> JSON:
     if value:
         return _encode_flexibletail(value.value())
-    return materialize[JSON.null]()
+    return JSON.null()
 
 
 def _decode_optional_int(value: JSON) raises -> Optional[Int]:
@@ -831,7 +831,7 @@ def _decode_optional_int(value: JSON) raises -> Optional[Int]:
 def _encode_optional_int(value: Optional[Int]) -> JSON:
     if value:
         return JSON.integer(value.value())
-    return materialize[JSON.null]()
+    return JSON.null()
 
 
 def _decode_optional_list_string(value: JSON) raises -> Optional[List[String]]:
@@ -843,7 +843,7 @@ def _decode_optional_list_string(value: JSON) raises -> Optional[List[String]]:
 def _encode_optional_list_string(value: Optional[List[String]]) -> JSON:
     if value:
         return _encode_list_string(value.value())
-    return materialize[JSON.null]()
+    return JSON.null()
 
 
 def _decode_optional_string(value: JSON) raises -> Optional[String]:
@@ -855,7 +855,7 @@ def _decode_optional_string(value: JSON) raises -> Optional[String]:
 def _encode_optional_string(value: Optional[String]) -> JSON:
     if value:
         return JSON.string(value.value().copy())
-    return materialize[JSON.null]()
+    return JSON.null()
 
 
 def _decode_doccomment(value: JSON) raises -> DocComment:
@@ -903,7 +903,7 @@ def _encode_qualifiers(value: Qualifiers) -> JSON:
 
 
 def _decode_voidtype(value: JSON) raises -> VoidType:
-    var fields = _fields(value, "VoidType", "||")
+    _ = _fields(value, "VoidType", "||")
     return VoidType()
 
 
@@ -922,7 +922,7 @@ def _decode_inttype(value: JSON) raises -> IntType:
     var v_ext_bits: Optional[Int] = {}
     if fields.ptr()[].has("ext_bits"):
         v_ext_bits = _decode_optional_int(fields.ptr()[].get("ext_bits").ptr()[])
-    return IntType(v_int_kind^, v_size_bytes, v_align_bytes^, v_ext_bits^)
+    return IntType(v_int_kind, v_size_bytes, v_align_bytes^, v_ext_bits^)
 
 
 def _encode_inttype(value: IntType) -> JSON:
@@ -941,7 +941,7 @@ def _decode_floattype(value: JSON) raises -> FloatType:
     var v_align_bytes: Optional[Int] = {}
     if fields.ptr()[].has("align_bytes"):
         v_align_bytes = _decode_optional_int(fields.ptr()[].get("align_bytes").ptr()[])
-    return FloatType(v_float_kind^, v_size_bytes, v_align_bytes^)
+    return FloatType(v_float_kind, v_size_bytes, v_align_bytes^)
 
 
 def _encode_floattype(value: FloatType) -> JSON:
@@ -1020,7 +1020,7 @@ def _decode_mojopointer(value: JSON) raises -> MojoPointer:
     var v_nullable: Bool = False
     if fields.ptr()[].has("nullable"):
         v_nullable = fields.ptr()[].get("nullable").ptr()[].bool_value()
-    return MojoPointer(v_pointee^, v_mutability^, v_origin^, v_nullable)
+    return MojoPointer(v_pointee^, v_mutability, v_origin, v_nullable)
 
 
 def _encode_mojopointer(value: MojoPointer) -> JSON:
@@ -1045,7 +1045,7 @@ def _decode_carray(value: JSON) raises -> CArray:
     var v_align_bytes: Optional[Int] = {}
     if fields.ptr()[].has("align_bytes"):
         v_align_bytes = _decode_optional_int(fields.ptr()[].get("align_bytes").ptr()[])
-    return CArray(v_element^, v_size^, v_array_kind^, v_size_bytes, v_align_bytes^)
+    return CArray(v_element^, v_size^, v_array_kind, v_size_bytes, v_align_bytes^)
 
 
 def _encode_carray(value: CArray) -> JSON:
@@ -1175,7 +1175,7 @@ def _decode_functionattrs(value: JSON) raises -> FunctionAttrs:
     var v_is_noreturn: Bool = False
     if fields.ptr()[].has("is_noreturn"):
         v_is_noreturn = fields.ptr()[].get("is_noreturn").ptr()[].bool_value()
-    return FunctionAttrs(v_inline_disposition^, v_is_noreturn)
+    return FunctionAttrs(v_inline_disposition, v_is_noreturn)
 
 
 def _encode_functionattrs(value: FunctionAttrs) -> JSON:
@@ -1230,7 +1230,7 @@ def _decode_unsupportedtype(value: JSON) raises -> UnsupportedType:
     var v_align_bytes: Optional[Int] = {}
     if fields.ptr()[].has("align_bytes"):
         v_align_bytes = _decode_optional_int(fields.ptr()[].get("align_bytes").ptr()[])
-    return UnsupportedType(v_category^, v_spelling^, v_reason^, v_size_bytes^, v_align_bytes^)
+    return UnsupportedType(v_category, v_spelling^, v_reason^, v_size_bytes^, v_align_bytes^)
 
 
 def _encode_unsupportedtype(value: UnsupportedType) -> JSON:
@@ -1545,7 +1545,7 @@ def _encode_charliteral(value: CharLiteral) -> JSON:
 
 
 def _decode_cnullptrliteral(value: JSON) raises -> CNullPtrLiteral:
-    var fields = _fields(value, "CNullPtrLiteral", "||")
+    _ = _fields(value, "CNullPtrLiteral", "||")
     return CNullPtrLiteral()
 
 
@@ -1938,7 +1938,7 @@ def _decode_macrodecl(value: JSON) raises -> MacroDecl:
     var v_doc: Optional[DocComment] = {}
     if fields.ptr()[].has("doc"):
         v_doc = _decode_optional_doccomment(fields.ptr()[].get("doc").ptr()[])
-    return MacroDecl(v_name^, v_tokens^, v_kind^, v_expr^, v_type^, v_diagnostic^, v_doc^)
+    return MacroDecl(v_name^, v_tokens^, v_kind, v_expr^, v_type^, v_diagnostic^, v_doc^)
 
 
 def _encode_macrodecl(value: MacroDecl) -> JSON:
@@ -2053,7 +2053,7 @@ def _decode_targetabi(value: JSON) raises -> TargetABI:
         for child in fields[].get("float_abi")[].items():
             floats.append(_decode_floatabi(child[]))
     return TargetABI(
-        v_pointer_size_bytes, v_pointer_align_bytes, v_byte_order^, v_target_triple^, floats^
+        v_pointer_size_bytes, v_pointer_align_bytes, v_byte_order, v_target_triple^, floats^
     )
 
 
@@ -2121,7 +2121,7 @@ def _decode_mappingnote(value: JSON) raises -> MappingNote:
     var v_severity = _decode_mappingseverity(fields.ptr()[].get("severity").ptr()[])
     var v_message = fields.ptr()[].get("message").ptr()[].text()
     var v_category = fields.ptr()[].get("category").ptr()[].text()
-    return MappingNote(v_severity^, v_message^, v_category^)
+    return MappingNote(v_severity, v_message^, v_category^)
 
 
 def _encode_mappingnote(value: MappingNote) -> JSON:
@@ -2149,7 +2149,7 @@ def _encode_moduleimport(value: ModuleImport) -> JSON:
 def _decode_supportdecl(value: JSON) raises -> SupportDecl:
     var fields = _fields(value, "SupportDecl", "|kind|")
     var v_kind = _decode_supportdeclkind(fields.ptr()[].get("kind").ptr()[])
-    return SupportDecl(v_kind^)
+    return SupportDecl(v_kind)
 
 
 def _encode_supportdecl(value: SupportDecl) -> JSON:
@@ -2179,7 +2179,7 @@ def _encode_moduledependencies(value: ModuleDependencies) -> JSON:
 def _decode_builtintype(value: JSON) raises -> BuiltinType:
     var fields = _fields(value, "BuiltinType", "|name|")
     var v_name = _decode_mojobuiltin(fields.ptr()[].get("name").ptr()[])
-    return BuiltinType(v_name^)
+    return BuiltinType(v_name)
 
 
 def _encode_builtintype(value: BuiltinType) -> JSON:
@@ -2254,7 +2254,7 @@ def _decode_parametrictype(value: JSON) raises -> ParametricType:
     var v_args: List[ParametricArg] = List[ParametricArg]()
     if fields.ptr()[].has("args"):
         v_args = _decode_list_parametricarg(fields.ptr()[].get("args").ptr()[])
-    return ParametricType(v_base^, v_args^)
+    return ParametricType(v_base, v_args^)
 
 
 def _encode_parametrictype(value: ParametricType) -> JSON:
@@ -2518,11 +2518,11 @@ def _decode_structdecl(value: JSON) raises -> StructDecl:
     return StructDecl(
         v_name^,
         v_traits^,
-        v_passability^,
+        v_passability,
         v_align^,
         v_align_decorator^,
         v_fieldwise_init,
-        v_kind^,
+        v_kind,
         v_members^,
         v_comptime_members^,
         v_initializers^,
@@ -2578,7 +2578,7 @@ def _decode_aliasdecl(value: JSON) raises -> AliasDecl:
     if fields.ptr()[].has("doc"):
         v_doc = _decode_optional_doccomment(fields.ptr()[].get("doc").ptr()[])
     return AliasDecl(
-        v_name^, v_kind^, v_type_value^, v_const_type^, v_const_value^, v_diagnostics^, v_doc^
+        v_name^, v_kind, v_type_value^, v_const_type^, v_const_value^, v_diagnostics^, v_doc^
     )
 
 
@@ -2598,7 +2598,7 @@ def _decode_calltarget(value: JSON) raises -> CallTarget:
     var fields = _fields(value, "CallTarget", "|link_mode|symbol|")
     var v_link_mode = _decode_linkmode(fields.ptr()[].get("link_mode").ptr()[])
     var v_symbol = fields.ptr()[].get("symbol").ptr()[].text()
-    return CallTarget(v_link_mode^, v_symbol^)
+    return CallTarget(v_link_mode, v_symbol^)
 
 
 def _encode_calltarget(value: CallTarget) -> JSON:
@@ -2647,7 +2647,7 @@ def _decode_functiondecl(value: JSON) raises -> FunctionDecl:
         v_link_name^,
         v_params^,
         v_return_type^,
-        v_kind^,
+        v_kind,
         v_call_target^,
         v_attrs^,
         v_num_fixed_args^,
@@ -2691,7 +2691,7 @@ def _decode_globaldecl(value: JSON) raises -> GlobalDecl:
     if fields.ptr()[].has("doc"):
         v_doc = _decode_optional_doccomment(fields.ptr()[].get("doc").ptr()[])
     return GlobalDecl(
-        v_name^, v_link_name^, v_value_type^, v_is_const, v_kind^, v_diagnostics^, v_doc^
+        v_name^, v_link_name^, v_value_type^, v_is_const, v_kind, v_diagnostics^, v_doc^
     )
 
 
@@ -2732,7 +2732,7 @@ def _decode_mojomodule(value: JSON) raises -> MojoModule:
         v_source_header^,
         v_library^,
         v_link_name^,
-        v_link_mode^,
+        v_link_mode,
         v_library_path_hint^,
         v_dependencies^,
         v_decls^,

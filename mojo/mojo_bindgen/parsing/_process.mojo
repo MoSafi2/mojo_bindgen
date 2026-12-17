@@ -1,7 +1,6 @@
 """Checked capture for compiler probes; shell arguments are always quoted."""
 from std.sys._libc import popen, pclose, free
 from std.ffi import external_call, c_char
-from std.memory.unsafe_pointer import unsafe_cast
 from std.collections import Span
 
 
@@ -20,7 +19,8 @@ def command_output(
             command += " "
         command += shell_quote(arg)
     if input:
-        command = "printf %s " + shell_quote(input.value()) + " | " + command
+        var prefixed = "printf %s " + shell_quote(input.value()) + " | " + command
+        command = prefixed^
     if quiet:
         command += " 2>/dev/null"
     var mode = String("r")
@@ -38,7 +38,7 @@ def command_output(
             )
             if count < 0:
                 break
-            output += StringSlice(
+            output += StringSpan(
                 from_utf8=Span(unsafe_ptr=line.value().unsafe_bitcast[UInt8](), length=count)
             )
         var status = pclose(handle)

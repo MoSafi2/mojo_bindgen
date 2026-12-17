@@ -21,7 +21,7 @@ from pathlib import Path
 from compression import zstd
 
 ROOT = Path(__file__).resolve().parents[1]
-MOJO_VERSION = "1.3.0.dev2026103105"
+MOJO_VERSION = "1.3.0"
 
 
 def run(command, **kwargs):

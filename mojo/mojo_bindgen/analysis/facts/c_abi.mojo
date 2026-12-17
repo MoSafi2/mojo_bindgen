@@ -1,4 +1,4 @@
-"""Conservative source-shape checks for Mojo 1.2 memory-only C returns."""
+"""Conservative source-shape checks for Mojo 1.3 memory-only C returns."""
 from std.memory import ArcPointer
 from ...ir import *
 from .context import AnalysisContext

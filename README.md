@@ -24,9 +24,9 @@ removed; the previous implementation is an optional reference under
 - Linux x86-64 with x86-64-v3 instructions and glibc 2.35+
 - Python 3.14+ for the CLI facade
 - System C/C++ runtimes: `libstdc++.so.6` with `GLIBCXX_3.4.30` and `libgcc_s.so.1`
-- Mojo **1.3.0.dev2026103105** for the generator and public Mojo API, installed
+- Mojo **1.3.0** for the generator and public Mojo API, installed
   as an exact package dependency
-- Mojo **1.2.0** to compile the generated bindings in the tested configuration
+- Mojo **1.3.0** to compile the generated bindings in the tested configuration
 - C development headers for the library being bound; system `clang` for
   `--dump-preprocessed` and a C toolchain for generated-code runtime checks
 
@@ -35,11 +35,11 @@ removed; the previous implementation is an optional reference under
 ### Install from PyPI
 
 ```bash
-pip install mojo-bindgen --extra-index-url https://whl.modular.com/nightly/simple/
+pip install mojo-bindgen
 ```
 
-The 0.4 wheel declares `libclang==18.1.1` from PyPI and the exact `mojo-compiler`
-nightly from Modular's index. It contains our executable, compiled Mojo package,
+The 0.4 wheel declares `libclang==18.1.1` from PyPI and `mojo-compiler==1.3.0`
+from PyPI. It contains our executable, compiled Mojo package,
 Clang resource headers and notices; LLVM/Clang and Mojo shared libraries come
 from dependencies. The `clang` PyPI package alone does not supply libclang or a
 compiler driver. Install system build tools when needed, for example
@@ -74,7 +74,7 @@ through `Requires-Python: >=3.14`; the container test verifies pip rejects Pytho
 
 The release includes a checksummed `mojo-bindgen-VERSION-channel.tar.gz` asset.
 Extract it locally, then install `mojo-bindgen=VERSION` with Conda/Mamba from that
-directory's `file://` channel plus `https://conda.modular.com/max-nightly/` and
+directory's `file://` channel plus `https://conda.modular.com/max/` and
 `conda-forge`. The channel includes the pinned `libclang_mojo` artifact; Conda
 resolves the compiler, Clang and Python facade dependencies normally.
 
@@ -96,7 +96,7 @@ For development setup, checks, and Pixi workflows, see
 ## Public Mojo interfaces
 
 `mojo-bindgen --print-mojo-path` prints the installed import directory. Compile
-against it with the exact generator nightly:
+against it with Mojo 1.3.0:
 
 ```mojo
 from mojo_bindgen import BindgenOptions, bindgen
@@ -254,7 +254,7 @@ verify emitted layouts and symbols against your target toolchain.
   but unsupported by-value functions, callbacks and globals are not exposed as
   callable numeric interfaces; diagnostics explain these stubs. C pointer-based
   access remains available. `sizeof` uses source geometry.
-- **By-value returns:** direct-link bindings use Mojo 1.2 C ABI declarations for
+- **By-value returns:** direct-link bindings use Mojo 1.3 C ABI declarations for
   eligible typed records containing fixed arrays. Packed, padded, explicitly
   aligned, bitfield, atomic, flexible-tail and opaque layouts remain conservative.
   Dynamic loading still requires `RegisterPassable` return types.

@@ -3,7 +3,7 @@ from ...ir import *
 from .target import TargetQueries
 
 
-__enum RepresentationKind(Equatable, ImplicitlyCopyable, Movable):
+enum RepresentationKind(Equatable, ImplicitlyCopyable, Movable):
     case VALUE
     case STORAGE
     case UNSUPPORTED

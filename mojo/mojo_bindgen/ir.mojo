@@ -4,7 +4,7 @@ from std.memory import ArcPointer
 from ._numbers import IntegerValue
 
 
-__enum IntKind(Equatable, ImplicitlyCopyable, Movable):
+enum IntKind(Equatable, ImplicitlyCopyable, Movable):
     case BOOL
     case CHAR_S
     case CHAR_U
@@ -67,7 +67,7 @@ __enum IntKind(Equatable, ImplicitlyCopyable, Movable):
                 return "EXT_INT"
 
 
-__enum FloatKind(Equatable, ImplicitlyCopyable, Movable):
+enum FloatKind(Equatable, ImplicitlyCopyable, Movable):
     case FLOAT16
     case FLOAT
     case DOUBLE
@@ -88,7 +88,7 @@ __enum FloatKind(Equatable, ImplicitlyCopyable, Movable):
                 return "FLOAT128"
 
 
-__enum FloatFormat(Equatable, ImplicitlyCopyable, Movable):
+enum FloatFormat(Equatable, ImplicitlyCopyable, Movable):
     case UNKNOWN
     case BINARY16
     case BINARY32
@@ -123,7 +123,7 @@ struct FloatABI(Copyable, Equatable, Movable):
     var align_bytes: Int
 
 
-__enum PointerMutability(Equatable, ImplicitlyCopyable, Movable):
+enum PointerMutability(Equatable, ImplicitlyCopyable, Movable):
     case MUT
     case IMMUT
 
@@ -135,7 +135,7 @@ __enum PointerMutability(Equatable, ImplicitlyCopyable, Movable):
                 return "immut"
 
 
-__enum PointerOrigin(Equatable, ImplicitlyCopyable, Movable):
+enum PointerOrigin(Equatable, ImplicitlyCopyable, Movable):
     case EXTERNAL
     case ANY
 
@@ -147,7 +147,7 @@ __enum PointerOrigin(Equatable, ImplicitlyCopyable, Movable):
                 return "any"
 
 
-__enum InlineDisposition(Equatable, ImplicitlyCopyable, Movable):
+enum InlineDisposition(Equatable, ImplicitlyCopyable, Movable):
     case NONE
     case INLINE
     case EXTERN_INLINE
@@ -162,7 +162,7 @@ __enum InlineDisposition(Equatable, ImplicitlyCopyable, Movable):
                 return "extern_inline"
 
 
-__enum ByteOrder(Equatable, ImplicitlyCopyable, Movable):
+enum ByteOrder(Equatable, ImplicitlyCopyable, Movable):
     case LITTLE
     case BIG
 
@@ -174,7 +174,7 @@ __enum ByteOrder(Equatable, ImplicitlyCopyable, Movable):
                 return "big"
 
 
-__enum MojoBuiltin(Equatable, ImplicitlyCopyable, Movable):
+enum MojoBuiltin(Equatable, ImplicitlyCopyable, Movable):
     case NONE
     case BOOL
     case INT8
@@ -240,7 +240,7 @@ __enum MojoBuiltin(Equatable, ImplicitlyCopyable, Movable):
                 return "unsupported"
 
 
-__enum GlobalKind(Equatable, ImplicitlyCopyable, Movable):
+enum GlobalKind(Equatable, ImplicitlyCopyable, Movable):
     case WRAPPER
     case STUB
 
@@ -252,7 +252,7 @@ __enum GlobalKind(Equatable, ImplicitlyCopyable, Movable):
                 return "stub"
 
 
-__enum FunctionKind(Equatable, ImplicitlyCopyable, Movable):
+enum FunctionKind(Equatable, ImplicitlyCopyable, Movable):
     case WRAPPER
     case EXTERN_DECLARATION
     case VARIADIC_STUB
@@ -276,7 +276,7 @@ __enum FunctionKind(Equatable, ImplicitlyCopyable, Movable):
                 return "non_register_return_stub"
 
 
-__enum LinkMode(Equatable, ImplicitlyCopyable, Movable):
+enum LinkMode(Equatable, ImplicitlyCopyable, Movable):
     case EXTERNAL_CALL
     case OWNED_DL_HANDLE
 
@@ -288,7 +288,7 @@ __enum LinkMode(Equatable, ImplicitlyCopyable, Movable):
                 return "owned_dl_handle"
 
 
-__enum MappingSeverity(Equatable, ImplicitlyCopyable, Movable):
+enum MappingSeverity(Equatable, ImplicitlyCopyable, Movable):
     case NOTE
     case WARNING
     case ERROR
@@ -303,7 +303,7 @@ __enum MappingSeverity(Equatable, ImplicitlyCopyable, Movable):
                 return "error"
 
 
-__enum SupportDeclKind(Equatable, ImplicitlyCopyable, Movable):
+enum SupportDeclKind(Equatable, ImplicitlyCopyable, Movable):
     case DL_HANDLE_HELPERS
     case GLOBAL_SYMBOL_HELPERS
     case VARIADIC_HELPERS
@@ -318,7 +318,7 @@ __enum SupportDeclKind(Equatable, ImplicitlyCopyable, Movable):
                 return "variadic_helpers"
 
 
-__enum ParametricBase(Equatable, ImplicitlyCopyable, Movable):
+enum ParametricBase(Equatable, ImplicitlyCopyable, Movable):
     case SIMD
     case COMPLEX_SIMD
     case ATOMIC
@@ -336,7 +336,7 @@ __enum ParametricBase(Equatable, ImplicitlyCopyable, Movable):
                 return "UnsafeUnion"
 
 
-__enum StructTraits(Equatable, ImplicitlyCopyable, Movable):
+enum StructTraits(Equatable, ImplicitlyCopyable, Movable):
     case NOT_MOVABLE
     case COPYABLE
     case IMPLICITLY_COPYABLE
@@ -360,7 +360,7 @@ __enum StructTraits(Equatable, ImplicitlyCopyable, Movable):
                 return "TrivialRegisterPassable"
 
 
-__enum StructKind(Equatable, ImplicitlyCopyable, Movable):
+enum StructKind(Equatable, ImplicitlyCopyable, Movable):
     case PLAIN
     case OPAQUE
 
@@ -372,7 +372,7 @@ __enum StructKind(Equatable, ImplicitlyCopyable, Movable):
                 return "opaque"
 
 
-__enum MojoPassability(Equatable, ImplicitlyCopyable, Movable):
+enum MojoPassability(Equatable, ImplicitlyCopyable, Movable):
     case MEMORY_ONLY
     case REGISTER_PASSABLE
     case TRIVIAL_REGISTER_PASSABLE
@@ -387,7 +387,7 @@ __enum MojoPassability(Equatable, ImplicitlyCopyable, Movable):
                 return "trivial_register_passable"
 
 
-__enum AliasKind(Equatable, ImplicitlyCopyable, Movable):
+enum AliasKind(Equatable, ImplicitlyCopyable, Movable):
     case TYPE_ALIAS
     case CALLBACK_SIGNATURE
     case UNION_LAYOUT
@@ -408,7 +408,7 @@ __enum AliasKind(Equatable, ImplicitlyCopyable, Movable):
                 return "macro_value"
 
 
-__enum ArrayKind(Equatable, ImplicitlyCopyable, Movable):
+enum ArrayKind(Equatable, ImplicitlyCopyable, Movable):
     case fixed
     case incomplete
     case flexible
@@ -426,7 +426,7 @@ __enum ArrayKind(Equatable, ImplicitlyCopyable, Movable):
                 return "variable"
 
 
-__enum UnsupportedTypeCategory(Equatable, ImplicitlyCopyable, Movable):
+enum UnsupportedTypeCategory(Equatable, ImplicitlyCopyable, Movable):
     case unexposed
     case vector
     case complex
@@ -456,7 +456,7 @@ __enum UnsupportedTypeCategory(Equatable, ImplicitlyCopyable, Movable):
                 return "unknown"
 
 
-__enum FamPattern(Equatable, ImplicitlyCopyable, Movable):
+enum FamPattern(Equatable, ImplicitlyCopyable, Movable):
     case c99_empty
     case gnu_zero
 
@@ -468,7 +468,7 @@ __enum FamPattern(Equatable, ImplicitlyCopyable, Movable):
                 return "gnu_zero"
 
 
-__enum MacroDeclKind(Equatable, ImplicitlyCopyable, Movable):
+enum MacroDeclKind(Equatable, ImplicitlyCopyable, Movable):
     case object_like_supported
     case object_like_unsupported
     case function_like_unsupported
@@ -492,7 +492,7 @@ __enum MacroDeclKind(Equatable, ImplicitlyCopyable, Movable):
                 return "invalid"
 
 
-__enum PrimitiveKind(Equatable, ImplicitlyCopyable, Movable):
+union PrimitiveKind(Equatable, ImplicitlyCopyable, Movable):
     case int_kind(IntKind)
     case float_kind(FloatKind)
 
@@ -554,7 +554,7 @@ struct IntType(Copyable, Equatable, Movable):
         var align_bytes: Optional[Int] = {},
         var ext_bits: Optional[Int] = {},
     ):
-        self.int_kind = int_kind^
+        self.int_kind = int_kind
         self.size_bytes = size_bytes
         self.align_bytes = align_bytes^
         self.ext_bits = ext_bits^
@@ -571,7 +571,7 @@ struct FloatType(Copyable, Equatable, Movable):
         var size_bytes: Int,
         var align_bytes: Optional[Int] = {},
     ):
-        self.float_kind = float_kind^
+        self.float_kind = float_kind
         self.size_bytes = size_bytes
         self.align_bytes = align_bytes^
 
@@ -633,8 +633,8 @@ struct MojoPointer(Copyable, Equatable, Movable):
         var nullable: Bool = False,
     ):
         self.pointee = pointee^
-        self.mutability = mutability^
-        self.origin = origin^
+        self.mutability = mutability
+        self.origin = origin
         self.nullable = nullable
 
 
@@ -655,7 +655,7 @@ struct CArray(Copyable, Equatable, Movable):
     ):
         self.element = element^
         self.size = size^
-        self.array_kind = array_kind^
+        self.array_kind = array_kind
         self.size_bytes = size_bytes
         self.align_bytes = align_bytes^
 
@@ -731,7 +731,7 @@ struct FunctionAttrs(Copyable, Equatable, Movable):
         var inline_disposition: InlineDisposition = InlineDisposition.NONE,
         var is_noreturn: Bool = False,
     ):
-        self.inline_disposition = inline_disposition^
+        self.inline_disposition = inline_disposition
         self.is_noreturn = is_noreturn
 
 
@@ -775,7 +775,7 @@ struct UnsupportedType(Copyable, Equatable, Movable):
         var size_bytes: Optional[Int] = {},
         var align_bytes: Optional[Int] = {},
     ):
-        self.category = category^
+        self.category = category
         self.spelling = spelling^
         self.reason = reason^
         self.size_bytes = size_bytes^
@@ -1291,7 +1291,7 @@ struct MacroDecl(Copyable, Equatable, Movable):
     ):
         self.name = name^
         self.tokens = tokens^
-        self.kind = kind^
+        self.kind = kind
         self.expr = expr^
         self.type = type^
         self.diagnostic = diagnostic^
@@ -1368,7 +1368,7 @@ struct TargetABI(Copyable, Equatable, Movable):
     ):
         self.pointer_size_bytes = pointer_size_bytes
         self.pointer_align_bytes = pointer_align_bytes
-        self.byte_order = byte_order^
+        self.byte_order = byte_order
         self.target_triple = target_triple^
         self.float_abi = float_abi^
 
@@ -1421,7 +1421,7 @@ struct MappingNote(Copyable, Equatable, Movable):
     def __init__(
         out self, var severity: MappingSeverity, var message: String, var category: String
     ):
-        self.severity = severity^
+        self.severity = severity
         self.message = message^
         self.category = category^
 
@@ -1439,7 +1439,7 @@ struct SupportDecl(Copyable, Equatable, Movable):
     var kind: SupportDeclKind
 
     def __init__(out self, var kind: SupportDeclKind):
-        self.kind = kind^
+        self.kind = kind
 
 
 struct ModuleDependencies(Copyable, Equatable, Movable):
@@ -1459,7 +1459,7 @@ struct BuiltinType(Copyable, Equatable, Movable):
     var name: MojoBuiltin
 
     def __init__(out self, var name: MojoBuiltin):
-        self.name = name^
+        self.name = name
 
 
 @fieldwise_init
@@ -1510,7 +1510,7 @@ struct ParametricType(Copyable, Equatable, Movable):
     def __init__(
         out self, var base: ParametricBase, var args: List[ParametricArg] = List[ParametricArg]()
     ):
-        self.base = base^
+        self.base = base
         self.args = args^
 
 
@@ -1704,11 +1704,11 @@ struct StructDecl(Copyable, Equatable, Movable):
     ):
         self.name = name^
         self.traits = traits^
-        self.passability = passability^
+        self.passability = passability
         self.align = align^
         self.align_decorator = align_decorator^
         self.fieldwise_init = fieldwise_init
-        self.kind = kind^
+        self.kind = kind
         self.members = members^
         self.comptime_members = comptime_members^
         self.initializers = initializers^
@@ -1737,7 +1737,7 @@ struct AliasDecl(Copyable, Equatable, Movable):
         var doc: Optional[DocComment] = {},
     ):
         self.name = name^
-        self.kind = kind^
+        self.kind = kind
         self.type_value = type_value^
         self.const_type = const_type^
         self.const_value = const_value^
@@ -1750,7 +1750,7 @@ struct CallTarget(Copyable, Equatable, Movable):
     var symbol: String
 
     def __init__(out self, var link_mode: LinkMode, var symbol: String):
-        self.link_mode = link_mode^
+        self.link_mode = link_mode
         self.symbol = symbol^
 
 
@@ -1785,7 +1785,7 @@ struct FunctionDecl(Copyable, Equatable, Movable):
         self.link_name = link_name^
         self.params = params^
         self.return_type = return_type^
-        self.kind = kind^
+        self.kind = kind
         self.call_target = call_target^
         self.attrs = attrs^
         self.num_fixed_args = num_fixed_args^
@@ -1816,7 +1816,7 @@ struct GlobalDecl(Copyable, Equatable, Movable):
         self.link_name = link_name^
         self.value_type = value_type^
         self.is_const = is_const
-        self.kind = kind^
+        self.kind = kind
         self.diagnostics = diagnostics^
         self.doc = doc^
 
@@ -1843,13 +1843,13 @@ struct MojoModule(Copyable, Equatable, Movable):
         self.source_header = source_header^
         self.library = library^
         self.link_name = link_name^
-        self.link_mode = link_mode^
+        self.link_mode = link_mode
         self.library_path_hint = library_path_hint^
         self.dependencies = dependencies^
         self.decls = decls^
 
 
-__enum CType(Copyable, Equatable, Movable):
+union CType(Copyable, Equatable, Movable):
     case void_type(VoidType)
     case int_type(IntType)
     case float_type(FloatType)
@@ -1934,7 +1934,7 @@ __enum CType(Copyable, Equatable, Movable):
                 return False
 
 
-__enum MojoType(Copyable, Equatable, Movable):
+union MojoType(Copyable, Equatable, Movable):
     case builtin_type(BuiltinType)
     case named_type(NamedType)
     case opaque_storage_type(OpaqueStorageType)
@@ -1979,7 +1979,7 @@ __enum MojoType(Copyable, Equatable, Movable):
                 return False
 
 
-__enum ParametricArg(Copyable, Equatable, Movable):
+union ParametricArg(Copyable, Equatable, Movable):
     case d_type_arg(DTypeArg)
     case const_arg(ConstArg)
     case name_arg(NameArg)
@@ -2009,7 +2009,7 @@ __enum ParametricArg(Copyable, Equatable, Movable):
                 return False
 
 
-__enum CConstExpr(Copyable, Equatable, Movable):
+union CConstExpr(Copyable, Equatable, Movable):
     case int_literal(IntLiteral)
     case c_float_literal(CFloatLiteral)
     case string_literal(StringLiteral)
@@ -2074,7 +2074,7 @@ __enum CConstExpr(Copyable, Equatable, Movable):
                 return False
 
 
-__enum MojoConstExpr(Copyable, Equatable, Movable):
+union MojoConstExpr(Copyable, Equatable, Movable):
     case int_literal(IntLiteral)
     case mojo_float_literal(MojoFloatLiteral)
     case string_literal(StringLiteral)
@@ -2134,7 +2134,7 @@ __enum MojoConstExpr(Copyable, Equatable, Movable):
                 return False
 
 
-__enum Decl(Copyable, Equatable, Movable):
+union Decl(Copyable, Equatable, Movable):
     case function(Function)
     case struct_decl(Struct)
     case enum_decl(Enum)
@@ -2179,7 +2179,7 @@ __enum Decl(Copyable, Equatable, Movable):
                 return False
 
 
-__enum MojoDecl(Copyable, Equatable, Movable):
+union MojoDecl(Copyable, Equatable, Movable):
     case struct_decl(StructDecl)
     case alias_decl(AliasDecl)
     case function_decl(FunctionDecl)
@@ -2209,7 +2209,7 @@ __enum MojoDecl(Copyable, Equatable, Movable):
                 return False
 
 
-__enum StructMember(Copyable, Equatable, Movable):
+union StructMember(Copyable, Equatable, Movable):
     case stored_member(StoredMember)
     case padding_member(PaddingMember)
     case opaque_storage_member(OpaqueStorageMember)

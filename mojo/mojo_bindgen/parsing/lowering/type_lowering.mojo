@@ -32,7 +32,7 @@ from .primitive import primitive, safe_align, safe_size, default_int
 from .record_lowering import lower_record
 
 
-__enum TypeContext(Equatable, ImplicitlyCopyable):
+enum TypeContext(Equatable, ImplicitlyCopyable):
     case FIELD
     case PARAM
     case RETURN

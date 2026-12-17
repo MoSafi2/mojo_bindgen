@@ -86,8 +86,8 @@ struct BindgenResult(Copyable, Movable):
 def path_stem(path: String) -> String:
     var name = Path(path).name()
     var dot = name.rfind(".")
-    if dot > 0:
-        return String(name[byte=0:dot])
+    if dot and dot.value() > 0:
+        return String(name[byte = 0 : dot.value()])
     return name^
 
 

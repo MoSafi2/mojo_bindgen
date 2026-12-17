@@ -154,8 +154,9 @@ struct ClangFrontend(Copyable, Movable):
                 self.include_headers.append(path)
 
     def umbrella_path(self) -> String:
+        var slash = self.header.rfind("/")
         return (
-            String(self.header[byte = 0 : self.header.rfind("/") + 1])
+            String(self.header[byte = 0 : (slash.value() + 1 if slash else 0)])
             + "__mojo_bindgen_include_headers__.h"
         )
 

@@ -8,13 +8,13 @@ import tarfile
 import urllib.request
 from pathlib import Path
 
-ARCHIVE = "libclang_mojo-0.3.0.dev20261031-conda-channel.tar.gz"
-URL = f"https://github.com/MoSafi2/mojo_libclang/releases/download/v0.3.0-dev.20261031/{ARCHIVE}"
-SHA256 = "37db41a5476b98661b66fafe048c54927e9c2686feef7d68b2b3645d54f00889"
+ARCHIVE = "libclang_mojo-0.3.0-conda-channel.tar.gz"
+URL = f"https://github.com/MoSafi2/mojo_libclang/releases/download/v0.3.0/{ARCHIVE}"
+SHA256 = "550dc29ecf7b3ff6a4e9a2b354863741d192468db105ceeb72a83bb63cccc148"
 
 
 def main() -> None:
-    directory = Path(__file__).resolve().parents[1] / "mojo/build/upstream-channel"
+    directory = Path(__file__).resolve().parents[1] / "mojo/build/upstream-channel" / SHA256
     marker = directory / ".sha256"
     if not marker.exists() or marker.read_text() != SHA256:
         with urllib.request.urlopen(URL, timeout=60) as response:

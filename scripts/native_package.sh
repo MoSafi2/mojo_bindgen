@@ -10,4 +10,4 @@ if [[ -n "${MOJO_BINDGEN_SOURCE_REVISION:-}" ]]; then
 fi
 rattler-build build --recipe "${recipe}" \
     --output-dir "${repo_root}/mojo/build/conda" \
-    -c "${upstream_channel}" -c https://conda.modular.com/max-nightly/ -c conda-forge "$@"
+    -c "${upstream_channel}" -c https://conda.modular.com/max/ -c conda-forge "$@"

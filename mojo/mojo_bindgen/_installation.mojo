@@ -11,8 +11,8 @@ def installation_root() -> String:
     if count <= 0 or count >= 4096:
         return ""
     var executable = String(unsafe_from_utf8_ptr=buffer.unsafe_ptr())
-    var directory = String(executable[byte = 0 : executable.rfind("/")])
-    return String(directory[byte = 0 : directory.rfind("/")])
+    var directory = String(executable[byte = 0 : executable.rfind("/").value()])
+    return String(directory[byte = 0 : directory.rfind("/").value()])
 
 
 def _set_environment(name: String, value: String) raises:
@@ -28,10 +28,10 @@ def configure_installation() raises:
         # Source-built unit drivers use the SDK selected by their caller.
         return
     if not getenv("MOJO_BINDGEN_CLANG_LIBRARY_PATH"):
-        var package = String(root[byte = 0 : root.rfind("/")])
-        var site = String(package[byte = 0 : package.rfind("/")])
-        var python = String(site[byte = 0 : site.rfind("/")])
-        var lib = String(python[byte = 0 : python.rfind("/")])
+        var package = String(root[byte = 0 : root.rfind("/").value()])
+        var site = String(package[byte = 0 : package.rfind("/").value()])
+        var python = String(site[byte = 0 : site.rfind("/").value()])
+        var lib = String(python[byte = 0 : python.rfind("/").value()])
         for candidate in [site + "/clang/native/libclang.so", lib + "/libclang.so"]:
             if Path(candidate).is_file():
                 _set_environment("MOJO_BINDGEN_CLANG_LIBRARY_PATH", candidate)

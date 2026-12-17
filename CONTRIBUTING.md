@@ -7,8 +7,8 @@ in `legacy/python/`; they are not installed with the product.
 ## Development environment
 
 Use locked Pixi environments on Linux x86-64. The generator/public Mojo library
-pin Mojo `1.3.0.dev2026103105`; generated binding checks use an isolated Mojo
-`1.2.0` environment. Do not mix their precompiled modules or runtime libraries.
+pin Mojo `1.3.0`; generated binding checks use an isolated Mojo
+`1.3.0` environment. Do not mix their precompiled modules or runtime libraries.
 
 ```bash
 mkdir -p mojo/build/test-tmp

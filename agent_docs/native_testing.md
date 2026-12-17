@@ -8,10 +8,14 @@ not runtime dependencies of this gate. `python -I -S scripts/run_native_tests.py
 runs it without site packages or the checkout root on Python's import path.
 The compiler itself still brings its own Python tooling transitively.
 
-Native generation/tests use Mojo `1.3.0.dev2026103105`. Generated bindings use the
-separate `stable-tests` environment pinned to Mojo `1.2.0`. The native development
+Native generation/tests use Mojo `1.3.0`. Generated bindings use the
+separate `stable-tests` environment pinned to Mojo `1.3.0`. The native development
 manifest declares the coordinator's Python dependency explicitly. The root Python package is now a CLI facade. The isolated previous generator
 and live comparison harness remain under `legacy/python/`.
+
+The native CI job uses Ubuntu 26.04 because the frozen C header vectors include
+glibc 2.43 macros and GCC 15 header paths. On other hosts these comparisons
+can report differences even when the generated bindings are identical.
 
 ## Implementation
 
