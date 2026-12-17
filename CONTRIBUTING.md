@@ -9,10 +9,7 @@ pixi install --locked --all
 pixi install --locked --manifest-path examples/pixi.toml
 pixi run format-check
 pixi run test-light
-pixi run test --suite unit --optimization 0
 pixi run test
-pixi run -e package package-build
-bash scripts/test_package.sh
 ```
 
 Use `pixi run format` to format Mojo. For selected tests and debugging, see
@@ -31,8 +28,7 @@ source diffs against the C ABI. Document changes affecting consumers.
 | [tests/](tests/README.md) | Mojo suites, C fixtures and test drivers |
 | [packaging/conda/](packaging/conda/) | Conda recipe and installed-package checks |
 | [examples/](examples/) | Consumers built against real C libraries |
-| [docs/](docs/) | API, design and testing guides |
-| [docs/history/](docs/history/) | Historical migration plans and results |
+| [docs/](docs/) | [API](docs/api.md), [ABI support](docs/abi.md) and [generator architecture](docs/architecture.md) |
 | [scripts/](scripts/) | Build, test and packaging automation |
 | `build/` | Ignored development binaries, compiler cache and test reports |
 | `dist/release/` | Ignored release artifacts |
@@ -40,17 +36,32 @@ source diffs against the C ABI. Document changes affecting consumers.
 Use `-I src` to compile against the library directly from a checkout.
 Installed consumers can follow the [API guide](docs/api.md).
 
-## Releases
+## Package and release checks
+
+Build the Conda package and install it in a fresh Pixi project.
+
+```bash
+pixi run --locked -e package package-build
+bash scripts/test_package.sh
+```
+
+The [installation check](scripts/test_package.sh) substitutes a local URL for
+the unpublished package and retains its checksum. It exercises the installed
+CLI and compiles a consumer against the public module.
+
 
 Keep the versions in `pixi.toml`, `src/mojo_bindgen/_version.mojo` and
 `packaging/conda/recipe.yaml` aligned. Update the lockfile after dependency
-changes. A matching version tag triggers CI and publishes the tested Linux
+changes. A matching `vX.Y.Z` tag triggers CI and publishes the tested Linux
 Conda package, Pixi manifest and SHA256SUMS to GitHub Releases. The release
 job uses the artifact built by CI from the tag.
 
-The CI workflow runs on PRs into main and pushes to `integration/**`. To run
-the full matrix on a selected branch after the workflow lands on main, use
-`gh workflow run ci.yml --ref BRANCH` or Run workflow in GitHub Actions.
+## Continuous integration
+
+The [CI workflow](.github/workflows/ci.yml) runs for PRs targeting `main`
+or `master` and pushes to either branch or `integration/**`. Run individual
+suites locally first. To check a specific branch on GitHub, use
+`gh workflow run ci.yml --ref BRANCH` or **Run workflow** in GitHub Actions.
 
 ## Local performance checks
 
