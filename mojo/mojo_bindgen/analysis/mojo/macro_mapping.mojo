@@ -1,23 +1,10 @@
 from std.memory import ArcPointer
 from ...ir import *
 from ..common import mojo_ident, quoted
-from ..traversal import expression_children
 from .type_mapping import MapTypePass
 from .const_expr_mapping import MapConstExprPass
 from .const_value_mapping import typed_const_value
 from .mapping_support import mapping_note, stub_note
-
-
-def has_null(expr: CConstExpr) -> Bool:
-    match expr:
-        case .c_null_ptr_literal(_):
-            return True
-        case _:
-            pass
-    for child in expression_children(expr):
-        if has_null(child.ptr()[]):
-            return True
-    return False
 
 
 def _blocker(expr: CConstExpr, emitted: Dict[String, Bool]) -> Optional[String]:
@@ -84,26 +71,25 @@ struct MacroMapper(Copyable, Movable):
             var blocker = _blocker(decl.expr.value().ptr()[], emitted)
             if blocker:
                 return _comment(decl, "macro " + decl.name + ": " + blocker.value())
-            if not has_null(decl.expr.value().ptr()[]):
-                try:
-                    var value = self.const_expr_mapper.run(decl.expr.value().ptr()[])
-                    var typed = typed_const_value(
-                        value, decl.type.value().ptr()[], self.type_mapper
-                    )
-                    emitted[name] = True
-                    return AliasDecl(
-                        name^,
-                        AliasKind.MACRO_VALUE,
-                        const_value=ArcPointer(typed^),
-                        doc=decl.doc.copy(),
-                    )
-                except:
-                    return _comment(
-                        decl,
-                        "macro "
-                        + decl.name
-                        + ": expression has no supported Mojo value representation",
-                    )
+            if self.type_mapper.value_supported(
+                decl.type.value()[]
+            ) and self.const_expr_mapper.supported(decl.expr.value()[]):
+                var value = self.const_expr_mapper.run(decl.expr.value().ptr()[])
+                var typed = typed_const_value(value, decl.type.value().ptr()[], self.type_mapper)
+                emitted[name] = True
+                return AliasDecl(
+                    name^,
+                    AliasKind.MACRO_VALUE,
+                    const_value=ArcPointer(typed^),
+                    doc=decl.doc.copy(),
+                )
+            else:
+                return _comment(
+                    decl,
+                    "macro "
+                    + decl.name
+                    + ": expression has no supported Mojo value representation",
+                )
         if decl.diagnostic and decl.diagnostic.value().byte_length():
             return _comment(decl, "macro " + decl.name + ": " + decl.diagnostic.value())
         var notes = List[MappingNote]()

@@ -13,7 +13,7 @@ from .const_value_mapping import typed_const_value
 from .struct_mapping import StructMappingContext, map_struct
 from .union_mapping import MapUnionPass
 from .alias_mapping import map_typedef_alias
-from .macro_mapping import MacroMapper, has_null
+from .macro_mapping import MacroMapper
 from .mapping_support import stub_note
 
 
@@ -161,16 +161,16 @@ struct UnitDeclMapper(Movable):
 
     def _constant(mut self, v: Const) raises -> AliasDecl:
         var name = mojo_ident(v.name)
-        try:
-            if has_null(v.expr[]):
-                raise Error("null constant")
+        if self.session.type_mapper.value_supported(
+            v.type[]
+        ) and self.session.const_expr_mapper.supported(v.expr[]):
             var value = self.session.const_expr_mapper.run(v.expr[])
             var typed = typed_const_value(value, v.type[], self.session.type_mapper)
             self.emitted_const_names[name] = True
             return AliasDecl(
                 name, AliasKind.CONST_VALUE, const_value=ArcPointer(typed^), doc=v.doc.copy()
             )
-        except:
+        else:
             var notes = List[MappingNote]()
             notes.append(
                 stub_note("constant expression could not be mapped; placeholder alias emitted")

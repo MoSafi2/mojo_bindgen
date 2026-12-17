@@ -59,3 +59,12 @@ jq -e '[.. | objects | select(.has_prototype == false)] | length >= 2' names.jso
 mkdir generated
 cp names.mojo generated/__init__.mojo
 mojo precompile --Werror generated -o generated.mojoc
+
+code=0
+"$bg" names.h --std c11 --strict-abi --report report.json --diagnostics json \
+    --diagnostics-output warnings.json -o rejected.mojo || code=$?
+[[ $code == 1 && ! -e rejected.mojo ]]
+jq -e '.abi_issues >= 2 and any(.diagnostics[]; .stage == "abi" and .decl_id == "unknown")' report.json
+jq -e 'any(.[]; .stage == "abi")' warnings.json
+"$bg" names.h --std c11 --no-warn-abi --diagnostics json --diagnostics-output quiet.json >/dev/null
+jq -e 'all(.[]; .stage != "abi")' quiet.json
