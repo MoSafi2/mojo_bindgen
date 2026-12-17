@@ -29,6 +29,8 @@ Linking: --library NAME, --link-name NAME,
          --link-mode external-call|owned-dl-handle, --library-path PATH
 Diagnostics: --diagnostics text|json|silent, --diagnostics-output PATH,
              --warnings-as-errors
+Debug: --print-clang-args, --dump-cir PATH, --dump-mojo-ir PATH,
+       --dump-preprocessed PATH
 Other: --help, --version, --print-mojo-path
 """
 
@@ -78,7 +80,7 @@ def run_cli(args: List[String]) -> Int:
         print("mojo-bindgen " + String(VERSION))
         return 0
     if "--print-mojo-path" in args:
-        print(installation_root() + "/mojo")
+        print(installation_root() + "/lib/mojo")
         return 0
     var options = BindgenOptions("")
     var clang = ClangOptions()

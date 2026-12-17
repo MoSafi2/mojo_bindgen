@@ -5,13 +5,7 @@ generated-source goldens. Production assertions live in `tests/mojo/runtime/` an
 run using Mojo TestSuite:
 
 ```bash
-python -I -S scripts/run_native_tests.py --suite runtime
-```
-
-The optional Python adapters are under `legacy/python/tests/e2e/`:
-
-```bash
-pixi run --manifest-path legacy/python/pixi.toml --locked pytest tests/e2e -v
+pixi run test --suite runtime
 ```
 
 ## Golden Runtime Corpus
@@ -37,19 +31,6 @@ pixi run --manifest-path legacy/python/pixi.toml --locked pytest tests/e2e -v
 - `unsupported`
 - `toolchain_variant`
 
-The test runner reports:
-
-- unexpected regressions (expected `pass`, observed fail)
-- unexpected fixes (expected non-pass, observed pass)
-- still-known-fail states as `xfail`
-
-## Existing Coverage
-
-- parser/emit surface checks now live in native acceptance and the isolated legacy tests.
-- `test_e2e_runtime.py`: comprehensive golden runtime suite with explicit failure attribution.
-- `test_mojo_12.py`: checked varargs, over-aligned arrays, dynamic globals, loader
-  override precedence, and failure diagnostics. Both runtime suites compile with `--Werror`.
-
 ## Golden Case Matrix
 
 Each golden case has a `status.json` with per-phase status. The summary below reports the effective case status today.
@@ -70,14 +51,3 @@ Each golden case has a `status.json` with per-phase status. The summary below re
 | `globals_consts_runtime` | Mutable and `const` scalar globals via generated `GlobalVar` / `GlobalConst`; runtime uses `LD_PRELOAD` on the built `.so` so `dlsym` can resolve symbols (Mojo link does not always emit `DT_NEEDED` for `-l`). | pass | n/a |
 | `complex_types_runtime` | Complex arithmetic through `_Complex float` bindings, asserting real/imag outputs in both linking modes. | pass | n/a |
 | `vector_extension_types_runtime` | Vector-extension math (`vector_size(16)`) validated through scalar wrappers while preserving vector typedef emit coverage. | pass | n/a |
-
-## Surface-Only Policy Coverage
-
-- `test_bindgen_surface.py` now includes an anonymous enum constants check to ensure these are emitted as constants (not as a synthesized named enum).
-- Anonymous struct/union members are expected to survive as synthetic carrier fields in emitted Mojo, rather than being flattened into promoted outer fields.
-
-## Cleanup Notes
-
-- Audited files under `tests/e2e` and did not remove anything automatically because all current files are referenced by active tests:
-  - golden corpus files are required by `test_golden_runtime.py` schema checks,
-  - fixture files are still used by `test_runtime_ffi.py`.

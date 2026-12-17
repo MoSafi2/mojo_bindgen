@@ -1,4 +1,4 @@
-"""Identifier normalization matching the Python implementation's Unicode policy."""
+"""Unicode-aware identifier normalization."""
 
 from std.collections.string import chr
 from .._unicode import is_alnum, is_digit, is_space, is_printable
@@ -31,7 +31,7 @@ def mojo_ident(name: String, fallback: String = "field") -> String:
 
 
 def normalized_name(name: String) -> String:
-    # Python's mapper strips surrounding Unicode whitespace before normalizing.
+    # Strip surrounding Unicode whitespace before normalizing.
     var points = List[Int]()
     for cp in name.codepoints():
         points.append(Int(cp))

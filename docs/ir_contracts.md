@@ -3,8 +3,7 @@
 `mojo_bindgen.ir` is the schema import surface. The production pipeline retains
 the parser → CIR analysis → Mojo mapping → target normalization → printing layers.
 
-The Python-specific dataclass, tuple and Pyright details below describe the
-reference in `legacy/python/`. Production Mojo uses recursive payload enums,
+Mojo uses recursive payload enums,
 standard `ArcPointer` children, borrowed passes and an immutable publication
 contract. Its `mojo_bindgen.ir` and `serde` APIs expose the corresponding schemas
 and free debug codecs; see [the Mojo guide](../mojo/README.md).
@@ -18,7 +17,7 @@ casts, calls, references, and `sizeof`. Integer, string, and character literals
 are shared immutable data. `CFloatLiteral.spelling` preserves source text;
 `MojoFloatLiteral.value` is numeric.
 
-Every published IR dataclass is frozen, and child collections are tuples.
+Passes treat published IR and shared children as immutable.
 Mutable lists belong to parser construction and pass-local output accumulation.
 Passes return replacements without modifying their inputs. Named declaration
 references carry stable symbol keys and geometry; they do not own record fields.
@@ -35,8 +34,8 @@ restores the prior state. Incomplete forward declarations are valid CIR records.
 Type lowering returns `CType`. `MapTypePass(queries=...)` accepts source types and
 returns `MojoType`; its target queries are fixed and it retains no mapping results.
 `MapConstExprPass` accepts `CConstExpr` and returns `MojoConstExpr`. Normalization
-and printing accept target families only. Closed dispatch ends in `assert_never`
-so adding a variant requires updating consumers under Pyright.
+and printing accept target families only. Exhaustive pattern matching catches
+missing cases when a variant is added.
 
 `AnalysisContext` caches declaration/layout facts by stable symbol keys for one
 immutable source unit. `MappingSession` binds that unit, target queries through
@@ -44,9 +43,7 @@ its mapper, options, and collaborators for a run. Per-run output state is discar
 on failure. Union-arm deduplication compares mapped types structurally in encounter
 order, preserving the first arm and diagnostic order.
 
-`DeclLowerer.lower_top_level_decl` returns `tuple[Decl, ...]` and
-`UnitDeclMapper.map_decl` returns `tuple[MojoDecl, ...]` for zero, one, or many
-outputs. Private leaf helpers may return optional values.
+Declaration lowering and mapping can produce zero, one or several declarations.
 
 ## Debug serialization
 
@@ -55,13 +52,12 @@ IR payloads have no serialization methods. Use the free functions in
 
 - CIR: `encode_cir` / `decode_cir`, `dumps_cir` / `loads_cir`.
 - MojoIR: `encode_mojo_ir` / `decode_mojo_ir`, `dumps_mojo_ir` / `loads_mojo_ir`.
-- Nodes: `to_debug_dict`, `decode_node`, and stage-specific
-  `decode_c_type`, `decode_mojo_type`, `decode_c_expr`, `decode_mojo_expr`.
+- Nodes include `decode_c_type`, `decode_mojo_type`, `decode_c_expr` and `decode_mojo_expr`.
 
-Each dataclass encodes as `{"kind": "ConcreteClassName", "fields": {...}}`.
+Each payload encodes as `{"kind": "ConcreteClassName", "fields": {...}}`.
 The `fields` object includes every declared field, including defaults and `null`.
 This envelope also preserves payload fields named `kind`. Enums encode by value;
-tuples encode as JSON arrays and are reconstructed as tuples. Explicit family
+Lists encode as JSON arrays. Explicit family
 registries reject unknown tags and wrong-stage recursive payloads. Omitted fields
 use normal constructor defaults; unknown fields fail.
 

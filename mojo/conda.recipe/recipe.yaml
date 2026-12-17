@@ -6,7 +6,6 @@ package:
   name: mojo-bindgen
   version: ${{ version }}
 
-# scripts/native_package.sh renders immutable Git sources for release builds.
 source:
   path: ../..
 
@@ -17,37 +16,19 @@ build:
   script:
     interpreter: bash
     content:
-      - mkdir -p "${SRC_DIR}/.compiler-tmp" "${PREFIX}/lib/mojo"
-      - export TMPDIR="${SRC_DIR}/.compiler-tmp"
-      - export MOJO_BINDGEN_CONDA=1
-      - export MOJO_BINDGEN_SDK="${PREFIX}"
-      - export MOJO_BINDGEN_PATCHELF="${BUILD_PREFIX}/bin/patchelf"
-      - python scripts/check_release.py
-      - '"${PREFIX}/bin/python" -m pip install . --no-deps --no-build-isolation -v'
-      - unset MOJO_BINDGEN_EXECUTABLE
-      - mojo_path="$("${PREFIX}/bin/mojo-bindgen" --print-mojo-path)"
-      - cp "${mojo_path}/mojo_bindgen.mojoc" "${PREFIX}/lib/mojo/mojo_bindgen.mojoc"
+      - export CONDA_PREFIX="$PREFIX"
+      - export PATH="$PREFIX/bin:$BUILD_PREFIX/bin:/usr/bin:/bin"
+      - unset CC CXX LD CFLAGS CXXFLAGS LDFLAGS LIBRARY_PATH
+      - bash scripts/native_build.sh "$PREFIX"
 
 requirements:
   build:
-    - python 3.14.*
-    - pip
-    - hatchling >=1.26
     - patchelf >=0.17
-    - binutils
   host:
-    - python 3.14.*
-    - pip
-    - hatchling >=1.26
-    - rich >=15,<16
-    - typer >=0.25,<0.26
     - libclang_mojo ==0.3.0 mojo1_3_0_linux_64_1
     - mojo-compiler ==${{ mojo_version }}
     - clang 18.*
   run:
-    - python >=3.14,<3.15
-    - rich >=15,<16
-    - typer >=0.25,<0.26
     - libclang_mojo ==0.3.0 mojo1_3_0_linux_64_1
     - mojo-compiler ==${{ mojo_version }}
     - clang 18.*
@@ -60,16 +41,15 @@ tests:
       - export PATH="$PREFIX/bin:/usr/bin:/bin"
       - export LD_LIBRARY_PATH="$PREFIX/lib"
       - export MODULAR_HOME="$PREFIX/share/max"
-      - unset CC CXX LD CFLAGS CXXFLAGS LDFLAGS LIBRARY_PATH MOJO_BINDGEN_EXECUTABLE MOJO_BINDGEN_SDK MOJO_BINDGEN_PAYLOAD
+      - unset CC CXX LD CFLAGS CXXFLAGS LDFLAGS LIBRARY_PATH
       - mojo-bindgen --version
       - mojo-bindgen --help
       - mojo_path="$(mojo-bindgen --print-mojo-path)"
       - export MOJO_BINDGEN_CLANG_LIBRARY_PATH="$PREFIX/lib/libclang.so"
       - mojo build -I "$mojo_path" test_import.mojo -o installed-api-test
       - ./installed-api-test
-      - mojo-bindgen native_smoke.h --dump-cir native.cir.json -o facade.mojo
-      - '"$(dirname "$mojo_path")/bin/mojo-bindgen" native_smoke.h -o direct.mojo'
-      - cmp facade.mojo direct.mojo
+      - mojo-bindgen native_smoke.h --dump-cir native.cir.json -o bindings.mojo
+      - grep -q native_accept bindings.mojo
     files:
       recipe:
         - test_import.mojo
@@ -80,4 +60,4 @@ about:
   repository: https://github.com/MoSafi2/mojo_bindgen
   license: MIT
   license_file: LICENSE
-  summary: Mojo binding generator with a Python CLI facade and public Mojo API
+  summary: Mojo binding generator with a native CLI and public Mojo API

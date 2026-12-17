@@ -12,104 +12,59 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  cli:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - run: mkdir -p mojo/build/test-tmp
-      - uses: prefix-dev/setup-pixi@v0.8.14
-        with:
-          cache: true
-      - name: Validate Python presentation and coordinator
-        run: pixi run --locked check-light
-      - name: Check release identities
-        run: python scripts/check_release.py
-
   native:
     runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        optimization: [0, 3]
+        suite: [unit, acceptance, runtime, compile-fail, examples]
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir -p mojo/build/test-tmp
-      - uses: prefix-dev/setup-pixi@v0.8.14
+      - uses: prefix-dev/setup-pixi@v0.9.4
         with:
-          manifest-path: mojo/pixi.toml
+          pixi-version: v0.87.0
           environments: default stable-tests
-          cache: true
-          cache-write: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-      - name: Install C toolchain and shared example libraries
-        run: |
-          sudo apt-get update && sudo apt-get install -y build-essential binutils clang
-          pixi install --manifest-path examples/pixi.toml --locked
-      - uses: actions/cache/restore@v4
-        id: native-cache
-        with:
-          path: |
-            mojo/build/native-testing/compiler-cache
-            mojo/build/native-testing/binaries
-          key: mojo-linux-x86-64-v3-${{ hashFiles('mojo/pixi.lock') }}-${{ github.sha }}-native
-          restore-keys: mojo-linux-x86-64-v3-${{ hashFiles('mojo/pixi.lock') }}-
-      - name: Check formatting and coordinator
-        run: |
-          pixi run --manifest-path mojo/pixi.toml --locked format-check
-          pixi run --manifest-path mojo/pixi.toml --locked runner-check
-      - name: Mojo TestSuite acceptance at O0 and O3
-        run: pixi run --manifest-path mojo/pixi.toml --locked test
-      - uses: actions/cache/save@v4
-        if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.native-cache.outputs.cache-hit != 'true' }}
-        with:
-          path: |
-            mojo/build/native-testing/compiler-cache
-            mojo/build/native-testing/binaries
-          key: mojo-linux-x86-64-v3-${{ hashFiles('mojo/pixi.lock') }}-${{ github.sha }}-native
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: native-test-reports
-          path: mojo/build/native-testing/runs
+          locked: true
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential binutils clang
+      - if: matrix.suite == 'examples'
+        run: pixi install --manifest-path examples/pixi.toml --locked
+      - run: pixi run --locked test --suite ${{ matrix.suite }} --optimization ${{ matrix.optimization }}
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: native-failure-inputs-and-results
-          path: mojo/build/native-testing/workspaces/**/*.json
-          retention-days: 7
+          name: reports-${{ matrix.suite }}-O${{ matrix.optimization }}
+          path: |
+            mojo/build/tests.*/**/report
+            mojo/build/tests.*/**/processes.json
+
+  cli:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: prefix-dev/setup-pixi@v0.9.4
+        with:
+          pixi-version: v0.87.0
+          locked: true
+      - run: pixi run --locked format-check
+      - run: pixi run --locked test-light
 
   distribution:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir -p mojo/build/test-tmp
-      - uses: prefix-dev/setup-pixi@v0.8.14
+      - uses: prefix-dev/setup-pixi@v0.9.4
         with:
-          cache: true
-      - name: Install pinned packaging and runtime test SDKs
-        run: |
-          sudo apt-get update && sudo apt-get install -y build-essential binutils clang
-          pixi install --manifest-path mojo/pixi.toml --locked --all
-      - name: Build source distribution and platform wheel
-        run: pixi run --locked build
-      - name: Audit wheel dependencies
-        run: pixi run --manifest-path mojo/pixi.toml --locked -e package auditwheel show dist/release/*.whl
-      - name: Installed wheel, public Mojo API and stable generated FFI
-        run: pixi run --locked python scripts/test_installed_distribution.py dist/release/*.whl
-      - name: Minimal OS installation and optional system prerequisites
-        run: pixi run --locked test-minimal-install dist/release/*.whl
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: minimal-os-installation-reports
-          path: mojo/build/minimal-os
-      - name: Build and test unified Conda package
-        run: pixi run --manifest-path mojo/pixi.toml --locked -e package package-build
-      - name: Assemble installable release channel
-        run: pixi run --locked python scripts/build_release_channel.py
-      - name: Resolve and exercise a fresh channel installation
-        run: pixi run --locked python scripts/test_installed_channel.py dist/release/mojo-bindgen-*-channel
+          pixi-version: v0.87.0
+          environments: package
+          locked: true
+      - run: pixi run --locked -e package package-build
+      - name: Install release manifest from local artifacts
+        run: bash scripts/test_package.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: distribution-candidates
-          compression-level: 0
-          path: |
-            dist/release/*.whl
-            dist/release/*.tar.gz
-            dist/release/*.conda
-            dist/release/SHA256SUMS
+          name: linux-64
+          path: dist/release
+          if-no-files-found: error

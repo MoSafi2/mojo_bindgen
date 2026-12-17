@@ -1,4 +1,4 @@
-"""Public Mojo executable used directly or through the Python CLI facade."""
+"""Native mojo-bindgen command."""
 from std.sys import argv
 from std.ffi import external_call, c_int
 from mojo_bindgen.cli import run_cli
