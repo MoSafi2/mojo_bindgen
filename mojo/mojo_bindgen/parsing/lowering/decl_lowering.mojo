@@ -109,6 +109,7 @@ def lower_decl(
                     calling_convention(t),
                     FunctionAttrs(inline_disposition, noreturn),
                     cursor_doc_comment(cursor),
+                    has_prototype=t.kind() == TypeKind.FUNCTION_PROTO,
                 )
             )
         )

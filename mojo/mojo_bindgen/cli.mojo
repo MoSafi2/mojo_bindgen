@@ -73,14 +73,8 @@ def diagnostic_text(unit: Unit, mode: String) -> String:
 
 
 def run_cli(args: List[String]) -> Int:
-    if len(args) == 1 or "--help" in args or "-h" in args:
+    if len(args) == 1:
         print(help_text(), end="")
-        return 0
-    if "--version" in args:
-        print("mojo-bindgen " + String(VERSION))
-        return 0
-    if "--print-mojo-path" in args:
-        print(installation_root() + "/lib/mojo")
         return 0
     var options = BindgenOptions("")
     var clang = ClangOptions()
@@ -96,6 +90,15 @@ def run_cli(args: List[String]) -> Int:
         while i < len(args):
             var flag = args[i].copy()
             i += 1
+            if flag == "--help" or flag == "-h":
+                print(help_text(), end="")
+                return 0
+            if flag == "--version":
+                print("mojo-bindgen " + String(VERSION))
+                return 0
+            if flag == "--print-mojo-path":
+                print(installation_root() + "/lib/mojo")
+                return 0
             if flag == "--warnings-as-errors":
                 warnings_as_errors = True
                 continue
@@ -111,16 +114,16 @@ def run_cli(args: List[String]) -> Int:
                 options.header = flag^
                 continue
             var value: String
-            if case .some(eq) = flag.find("="):
-                value = String(flag[byte = eq + 1 :])
-                var head = String(flag[byte=0:eq])
-                flag = head^
-            elif (
+            if (
                 flag.startswith("-I") or flag.startswith("-D") or flag.startswith("-U")
             ) and flag.byte_length() > 2:
                 value = String(flag[byte=2:])
                 var short_flag = String(flag[byte=0:2])
                 flag = short_flag^
+            elif case .some(eq) = flag.find("="):
+                value = String(flag[byte = eq + 1 :])
+                var head = String(flag[byte=0:eq])
+                flag = head^
             else:
                 if i == len(args):
                     raise Error("missing value for " + flag)
@@ -131,11 +134,11 @@ def run_cli(args: List[String]) -> Int:
             elif flag == "--clang-arg":
                 clang.raw_args.append(value^)
             elif flag == "-I" or flag == "--include":
-                clang.include_dirs.append(value^)
+                clang.raw_args.append("-I" + value)
             elif flag == "-D" or flag == "--define":
-                clang.defines.append(value^)
+                clang.raw_args.append("-D" + value)
             elif flag == "-U" or flag == "--undefine":
-                clang.undefines.append(value^)
+                clang.raw_args.append("-U" + value)
             elif flag == "--std":
                 clang.std = value^
             elif flag == "--target":
@@ -152,7 +155,9 @@ def run_cli(args: List[String]) -> Int:
                 var mode = value.lower()
                 if mode == "owned-dl-handle":
                     options.emit_options.linking = LinkMode.OWNED_DL_HANDLE
-                elif mode != "external-call":
+                elif mode == "external-call":
+                    options.emit_options.linking = LinkMode.EXTERNAL_CALL
+                else:
                     raise Error("invalid link mode: " + value)
             elif flag == "-o" or flag == "--output":
                 options.output = value^

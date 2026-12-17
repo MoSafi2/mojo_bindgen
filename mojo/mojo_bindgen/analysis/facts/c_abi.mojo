@@ -112,6 +112,8 @@ struct CABIQueries(Movable):
         )
 
     def signature_reason(mut self, function: Function) raises -> Optional[String]:
+        if not function.has_prototype:
+            return String("function has no C prototype")
         if not self.context[].target_queries.supported_c_abi():
             return String("target C ABI has no validated Mojo call profile")
         var ret = peel_layout_wrappers(function.ret[])

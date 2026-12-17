@@ -29,3 +29,33 @@ code=0
 [[ $code == 1 && ! -e missing.mojo ]]
 mojo build --Werror -O0 -I "$imports" test_import.mojo -o test_import
 ./test_import
+
+# Ordered driver arguments and values that resemble top-level switches.
+"$bg" native_smoke.h -U FLAG -DFLAG=2 -I/a=b --clang-arg --version --print-clang-args |
+    jq -e 'index("-UFLAG") < index("-DFLAG=2") and index("-I/a=b") and index("--version")'
+for flags in '--target=aarch64-linux-gnu' '--sysroot=/example/sdk' '--clang-arg=-nostdinc'; do
+    "$bg" native_smoke.h "$flags" --print-clang-args | jq -e 'all(.[]; startswith("-I") | not)'
+done
+cat >names.h <<'HEADER'
+int guard(int lambda);
+int guard_(void);
+int lambda(void);
+int unknown();
+int known(void);
+int redeclared();
+int redeclared(int);
+typedef int (*OldCallback)();
+HEADER
+"$bg" names.h --std c11 --link-mode owned-dl-handle --link-mode external-call \
+    --dump-cir names.json -o names.mojo
+grep -q 'def guard_(' names.mojo
+grep -q 'def guard__(' names.mojo
+grep -q 'def lambda_(' names.mojo
+grep -q 'external_call\["guard"' names.mojo
+grep -q 'def known()' names.mojo
+grep -q 'def redeclared(' names.mojo
+if grep -q '^def unknown(' names.mojo; then exit 1; fi
+jq -e '[.. | objects | select(.has_prototype == false)] | length >= 2' names.json
+mkdir generated
+cp names.mojo generated/__init__.mojo
+mojo precompile --Werror generated -o generated.mojoc

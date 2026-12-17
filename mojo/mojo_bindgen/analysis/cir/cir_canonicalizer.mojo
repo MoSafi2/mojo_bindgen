@@ -1,3 +1,4 @@
+from std.collections import Set
 from ...ir import *
 from ..common import mojo_ident
 from ._rewrite import EnumResolution, rewrite_decl
@@ -19,6 +20,7 @@ def _same_function(a: Function, b: Function) raises -> Bool:
         or a.link_name != b.link_name
         or not equal(a.ret, b.ret)
         or a.is_variadic != b.is_variadic
+        or a.has_prototype != b.has_prototype
         or not equal(a.calling_convention, b.calling_convention)
         or not equal(a.attrs, b.attrs)
         or len(a.params) != len(b.params)
@@ -48,22 +50,30 @@ struct CIRCanonicalizer:
                     decls.append(d.copy())
         for v in records.values():
             decls.append(Decl.struct_decl(v.copy()))
-        var functions = List[Function]()
+        # Prefer an explicit prototype over an earlier unprototyped declaration.
+        var prototypes = Set[String]()
+        for d in decls:
+            if case .function(v) = d:
+                if v.has_prototype:
+                    prototypes.add(v.link_name.copy())
+        var functions = Dict[String, List[Int]]()
         var filtered = List[Decl]()
         for d in decls:
-            var duplicate = False
-            match d:
-                case .function(v):
-                    for previous in functions:
+            if case .function(v) = d:
+                if not v.has_prototype and v.link_name in prototypes:
+                    continue
+                var duplicate = False
+                if v.link_name not in functions:
+                    functions[v.link_name] = List[Int]()
+                for index in functions[v.link_name]:
+                    if case .function(previous) = filtered[index]:
                         if _same_function(v, previous):
                             duplicate = True
                             break
-                    if not duplicate:
-                        functions.append(v.copy())
-                case _:
-                    pass
-            if not duplicate:
-                filtered.append(d.copy())
+                if duplicate:
+                    continue
+                functions[v.link_name].append(len(filtered))
+            filtered.append(d.copy())
         var last = Dict[String, Int]()
         var claimed = Dict[String, Bool]()
         for i in range(len(filtered)):

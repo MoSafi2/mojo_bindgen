@@ -51,7 +51,23 @@ struct ClangOptions(Copyable, Movable):
         return args^
 
 
-def default_system_compile_args() -> List[String]:
+def default_system_compile_args(explicit: List[String] = []) -> List[String]:
+    # Let the target driver select its own search paths. Host -I paths bypass sysroots.
+    for arg in explicit:
+        if (
+            arg == "-nostdinc"
+            or arg == "-nostdlibinc"
+            or arg == "-nobuiltininc"
+            or arg == "-target"
+            or arg == "--target"
+            or arg.startswith("--target=")
+            or arg.startswith("-target=")
+            or arg.startswith("-isysroot")
+            or arg == "--sysroot"
+            or arg.startswith("--sysroot=")
+        ):
+            return []
+
     var args: List[String] = ["-I/usr/include"]
     for driver in [String("cc"), String("clang")]:
         try:

@@ -335,6 +335,7 @@ struct MapTypePass(Copyable, Movable):
                 require_c_calling_convention(v.calling_convention)
                 var compatible = (
                     self.queries.supported_c_abi()
+                    and v.has_prototype
                     and not v.is_variadic
                     and self._callback_value(v.ret[], True)
                 )

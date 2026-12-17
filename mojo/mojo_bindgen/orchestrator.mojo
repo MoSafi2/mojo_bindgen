@@ -101,7 +101,8 @@ struct BindgenOrchestrator(Copyable, Movable):
         var args: List[String]
         if self.options.clang_options:
             args = self.options.clang_options.value().to_args()
-            args.extend(default_system_compile_args())
+            var system = default_system_compile_args(args)
+            args.extend(system^)
         elif self.options.compile_args:
             args = self.options.compile_args.value().copy()
         else:
