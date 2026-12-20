@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented in this file.
 
-## [Unreleased — 0.4.0]
+## [0.4.0] - 2026-12-20
 
 - Ship the CLI and importable library as a Linux x86-64-v3 Conda package
   for Mojo 1.3.0 with a checksum-pinned Pixi manifest. The Python generator,

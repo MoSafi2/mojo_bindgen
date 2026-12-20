@@ -6,10 +6,29 @@ Generate Mojo 1.3.0 bindings from C headers. The CLI and the
 [Mojo library](docs/api.md) share a [libclang](https://clang.llvm.org/docs/LibClang.html)
 parser. Link C symbols at build time or load a shared library at runtime.
 
+## Install from a release
+
+Use [Pixi](https://pixi.sh) 0.87.0 or newer on Linux x86-64-v3 with glibc
+2.35 or newer. Install a C toolchain and the development headers for your library.
+
+Download [`pixi.toml`](https://github.com/MoSafi2/mojo_bindgen/releases/download/v0.4.0/pixi.toml)
+and [`SHA256SUMS`](https://github.com/MoSafi2/mojo_bindgen/releases/download/v0.4.0/SHA256SUMS)
+into an empty directory. Verify the manifest there, then let Pixi install the
+native CLI, Mojo library and Mojo 1.3.0 toolchain.
+
+```bash
+sha256sum --ignore-missing -c SHA256SUMS
+pixi install
+pixi run mojo-bindgen --version
+pixi shell
+```
+
+**Upgrading from 0.3?** Version 0.4 uses a native Mojo CLI and library.
+The Python API and pip package have been retired. See the
+[CLI migration table](CHANGELOG.md#cli-migration) for renamed options.
+
 ## Try it from source
 
-Use [Pixi](https://pixi.sh) on Linux x86-64-v3 with glibc 2.35 or newer.
-Install a C toolchain and the development headers for your library.
 The lockfile pins Mojo 1.3.0, Clang 18 and
 [libclang_mojo 0.3.0](https://github.com/MoSafi2/mojo_libclang/releases/tag/v0.3.0).
 
@@ -26,23 +45,6 @@ pixi run --locked mojo build -I build build/check_layout.mojo -o build/check_lay
 
 The Pixi task builds the CLI on first use. In a checkout, replace
 `mojo-bindgen` below with `pixi run mojo-bindgen`.
-
-## Install from a release
-
-For [releases](https://github.com/MoSafi2/mojo_bindgen/releases) with a Pixi
-manifest, download `pixi.toml` and `SHA256SUMS` from the same release into
-an empty directory. Verify the manifest before Pixi installs its pinned packages.
-
-```bash
-sha256sum --ignore-missing -c SHA256SUMS
-pixi install
-pixi run mojo-bindgen --version
-pixi shell
-```
-
-**Upgrading from 0.3?** Version 0.4 uses a native Mojo CLI and library.
-The Python API and pip package have been retired. See the
-[CLI migration table](CHANGELOG.md#cli-migration) for renamed options.
 
 ## Generate bindings for your library
 

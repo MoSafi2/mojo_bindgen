@@ -1,7 +1,8 @@
 # Contributing
 
-Use Linux x86-64-v3 with Pixi, Bash, GCC, Clang, binutils and the standard GNU
-command-line tools. CI runs the header-sensitive checks on Ubuntu 26.04.
+Use Linux x86-64-v3 with Pixi 0.87.0 or newer, Bash, GCC, Clang, binutils
+and the standard GNU command-line tools. CI runs the header-sensitive checks
+on Ubuntu 26.04.
 Differences in system C headers can change the parsed declarations.
 
 ```bash
@@ -48,7 +49,6 @@ bash scripts/test_package.sh
 The [installation check](scripts/test_package.sh) substitutes a local URL for
 the unpublished package and retains its checksum. It exercises the installed
 CLI and compiles a consumer against the public module.
-
 
 Keep the versions in `pixi.toml`, `src/mojo_bindgen/_version.mojo` and
 `packaging/conda/recipe.yaml` aligned. Update the lockfile after dependency
