@@ -1,6 +1,6 @@
 # Use mojo-bindgen from Mojo
 
-Use the same Mojo 1.3.0 compiler that built the package. The
+The package ships source modules. Pixi selects the matching CLI build for your stable compiler (1.3.0 or later). The
 [public exports](../src/mojo_bindgen/__init__.mojo) include `bindgen` for
 headers and `generate_from_unit` for an existing C intermediate representation
 (CIR).

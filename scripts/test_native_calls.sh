@@ -10,6 +10,7 @@ bg=(bash "$root/scripts/native_exec.sh")
 "${bg[@]}" --version
 "${bg[@]}" native_smoke.h --abi strict -o direct_api.mojo
 "${bg[@]}" by_value.h --target arm64-apple-macosx15.0 -o apple.mojo
+"${bg[@]}" by_value.h --target aarch64-unknown-linux-gnu -o arm_linux.mojo
 cc -fPIC -c impl.c -o impl.o
 if [[ $(uname) == Darwin ]]; then
     library=$work/libnative.dylib

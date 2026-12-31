@@ -6,13 +6,13 @@ through a C call? A record with the correct size can still be unsafe to pass
 by value.
 
 The generator supports two little-endian call profiles with eight-byte pointers.
-Linux x86-64 supports the by-value cases described below. Apple ARM64 supports
+Linux x86-64 supports the by-value cases described below. Linux and macOS ARM64 support
 integer, floating-point, enum, pointer and compatible callback signatures.
-On Apple ARM64, pass records by pointer. Functions that pass or return structs,
+On ARM64, pass records by pointer. Functions that pass or return structs,
 unions, vectors or complex values by value become stubs.
 
 `--target` selects the Clang target and the corresponding call profile.
-CI exercises Apple ARM64 on macOS. Other Apple operating systems are untested.
+CI exercises ARM64 on Linux and macOS. Other Apple operating systems are untested.
 
 ## Reading generated bindings
 

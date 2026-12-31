@@ -1,5 +1,5 @@
 context:
-  version: "0.4.0"
+  version: "0.5.0"
   mojo_version: "1.3.0"
 
 package:
@@ -11,6 +11,7 @@ source:
 
 build:
   number: 0
+  string: mojo${{ mojo_version | replace('.', '_') }}_${{ target_platform | replace('-', '_') }}_0
   dynamic_linking:
     binary_relocation: false
   script:
@@ -23,16 +24,18 @@ build:
 
 requirements:
   build:
-    - patchelf >=0.17
+    - if: linux
+      then: patchelf >=0.17
   host:
-    - libclang_mojo ==0.3.0 mojo1_3_0_linux_64_1
+    - libclang_mojo ==0.3.1
     - mojo-compiler ==${{ mojo_version }}
     - clang 18.*
   run:
-    - libclang_mojo ==0.3.0 mojo1_3_0_linux_64_1
+    - libclang_mojo ==0.3.1
     - mojo-compiler ==${{ mojo_version }}
     - clang 18.*
-    - __glibc >=2.35,<3
+    - if: linux
+      then: __glibc >=2.35,<3
 
 tests:
   - script:
@@ -45,7 +48,7 @@ tests:
       - mojo-bindgen --version
       - mojo-bindgen --help
       - mojo_path="$(mojo-bindgen --print-mojo-path)"
-      - export MOJO_BINDGEN_CLANG_LIBRARY_PATH="$PREFIX/lib/libclang.so"
+      - export MOJO_BINDGEN_CLANG_LIBRARY_PATH="$PREFIX/lib/libclang.$([[ $(uname) == Darwin ]] && echo dylib || echo so)"
       - mojo build -I "$mojo_path" test_import.mojo -o installed-api-test
       - ./installed-api-test
       - mojo-bindgen native_smoke.h --dump-cir native.cir.json -o bindings.mojo

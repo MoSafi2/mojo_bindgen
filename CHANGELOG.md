@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.5.0] - Unreleased
+
+- Install the prebuilt CLI and Mojo API together from Mojo Forge. Ship Mojo
+  sources and select CLI builds by the exact stable compiler version.
+- Support scalar, pointer and callback calls on Linux ARM64 and Apple Silicon.
+  Keep unsupported by-value calls as stubs.
+- Test the installed package against zlib and SQLite on each release platform.
+
 ## [0.4.0] - 2026-12-20
 
 - Ship the CLI and importable library as a Linux x86-64-v3 Conda package

@@ -52,7 +52,7 @@ struct TargetQueries(Copyable, Movable):
         if not self.abi.target_triple:
             return False
         return (
-            (self.supports_aggregate_calls() or self._apple_arm64())
+            (self.supports_aggregate_calls() or self._supported_arm64())
             and self.abi.pointer_size_bytes == 8
             and self.abi.pointer_align_bytes == 8
             and self.abi.byte_order == ByteOrder.LITTLE
@@ -65,10 +65,12 @@ struct TargetQueries(Copyable, Movable):
         var triple = self.abi.target_triple.value().copy()
         return triple.startswith("x86_64-") and "linux" in triple
 
-    def _apple_arm64(self) -> Bool:
+    def _supported_arm64(self) -> Bool:
         # Validated for scalars and pointers only.
         var triple = self.abi.target_triple.value().copy()
-        return triple.startswith("arm64-apple-") or triple.startswith("aarch64-apple-")
+        return (triple.startswith("arm64-") or triple.startswith("aarch64-")) and (
+            "-linux-" in triple or triple.endswith("-linux") or "-apple-" in triple
+        )
 
     def builtin_layout(self, name: MojoBuiltin) -> Optional[Tuple[Int, Int]]:
         var width: Int

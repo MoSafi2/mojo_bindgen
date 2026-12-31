@@ -47,7 +47,8 @@ mkdir -p build
 run=$(mktemp -d "$root/build/tests.XXXXXXXX")
 echo "Test logs: $run"
 export BINDGEN_TEST_ROOT=$root
-flags=(--target-cpu x86-64-v3 --num-threads 1)
+flags=(--num-threads 1)
+if [[ $(uname -m) == x86_64 ]]; then flags+=(--target-cpu x86-64-v3); fi
 sdk_env() {
     export CONDA_PREFIX=$1 MODULAR_HOME=$1/share/max LD_LIBRARY_PATH=$1/lib PATH=$1/bin:$PATH
     export MODULAR_CACHE_DIR="$root/build/compiler-cache/${1##*/}"

@@ -18,7 +18,10 @@ def probe_target_abi(args: List[String]) raises -> TargetABI:
     )
     var info = tu.target_info()
     var triple = info.triple()
-    var arch = String(triple.split("-")[0])
+    var arch = String()
+    for component in triple.split("-"):
+        arch = String(component)
+        break
     var order = ByteOrder.LITTLE
     var big: List[String] = [
         "armeb",

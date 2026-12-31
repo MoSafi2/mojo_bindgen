@@ -2,118 +2,73 @@
 
 [![CI](https://github.com/MoSafi2/mojo_bindgen/actions/workflows/ci.yml/badge.svg)](https://github.com/MoSafi2/mojo_bindgen/actions/workflows/ci.yml)
 
-Generate Mojo 1.3.0 bindings from C headers. The CLI and the
-[Mojo library](docs/api.md) share a [libclang](https://clang.llvm.org/docs/LibClang.html)
-parser. Link C symbols at build time or load a shared library at runtime.
+Generate Mojo bindings from C headers. Use the CLI or the [Mojo API](docs/api.md)
+to select declarations and link symbols directly or load a shared library at runtime.
 
-## Install from a release
+## Install from Mojo Forge
 
-Use [Pixi](https://pixi.sh) 0.87.0 or newer on Linux x86-64-v3 with glibc
-2.35 or newer. Install a C toolchain and the development headers for your library.
+Use [Pixi](https://pixi.sh) 0.87 or later and a C toolchain on Linux x86-64-v3,
+Linux ARM64 (glibc 2.35+ on Linux), or Apple Silicon macOS. ARM64 supports
+scalars, pointers and compatible callbacks. Pass records by pointer on ARM64.
+See [ABI support](docs/abi.md) for details.
 
-Download [`pixi.toml`](https://github.com/MoSafi2/mojo_bindgen/releases/download/v0.4.0/pixi.toml)
-and [`SHA256SUMS`](https://github.com/MoSafi2/mojo_bindgen/releases/download/v0.4.0/SHA256SUMS)
-into an empty directory. Verify the manifest there, then let Pixi install the
-native CLI, Mojo library and Mojo 1.3.0 toolchain.
+Save this as `pixi.toml` in an empty directory. One package installs the
+CLI, importable Mojo sources and the required libclang bindings.
+
+```toml
+[workspace]
+name = "bindings"
+channels = ["https://forge.mojolang.org", "https://conda.modular.com/max", "conda-forge"]
+platforms = [
+    { name = "linux-x64", subdir = "linux-64", glibc = "2.35" },
+    { name = "linux-arm", subdir = "linux-aarch64", glibc = "2.35" },
+    "osx-arm64",
+]
+
+[dependencies]
+mojo = "==1.3.0"
+mojo-bindgen = "==0.5.0"
+```
 
 ```bash
-sha256sum --ignore-missing -c SHA256SUMS
 pixi install
 pixi run mojo-bindgen --version
-pixi shell
 ```
 
-**Upgrading from 0.3?** Version 0.4 uses a native Mojo CLI and library.
-The Python API and pip package have been retired. See the
-[CLI migration table](CHANGELOG.md#cli-migration) for renamed options.
+Each CLI build requires its matching stable compiler. In an existing project,
+keep your compiler version explicit so Pixi cannot select an older one.
+Check the [supported compilers](.github/compilers.json) before upgrading.
 
-## Try it from source
+## Call zlib from Mojo
 
-Build from source on Linux x86-64-v3 or Apple Silicon macOS. On macOS, install
-the Xcode command line tools. The [ABI guide](docs/abi.md) covers call restrictions.
-The lockfile pins Mojo 1.3.0, Clang 18 and
-[libclang_mojo 0.3.0](https://github.com/MoSafi2/mojo_libclang/releases/tag/v0.3.0).
-
-From the repository root, generate bindings for the included sample and
-run the generated layout checks.
+Find the maximum space required to compress 1,024 bytes. Install zlib,
+generate just the `compressBound` binding and load the library dynamically.
 
 ```bash
-pixi install --locked
-pixi run --locked mojo-bindgen packaging/conda/native_smoke.h \
-  -o build/bindings.mojo --layout-tests build/check_layout.mojo
-pixi run --locked mojo build -I build build/check_layout.mojo -o build/check_layout
-./build/check_layout
+pixi add zlib
+pixi run bash -c 'mojo-bindgen "$CONDA_PREFIX/include/zlib.h" --allow compressBound --link dynamic --library z -o z_api.mojo'
+cat > main.mojo <<'MOJO'
+from z_api import compressBound
+
+
+def main():
+    print(compressBound(1024))
+MOJO
+pixi run mojo build main.mojo -o bound
+pixi run ./bound
 ```
 
-The Pixi task builds the CLI on first use. In a checkout, replace
-`mojo-bindgen` below with `pixi run mojo-bindgen`.
+With standard zlib this prints `1037`. For a file round trip see the
+[zlib example](examples/zlib/). Other examples cover [SQLite](examples/sqlite/),
+[Cairo](examples/cairo/) and [libpng](examples/libpng/).
 
-## Generate bindings for your library
+## Other installation routes
 
-```bash
-mojo-bindgen include/api.h --header include/extra.h --scope public \
-  -Iinclude -DFEATURE=1 --std=c17 -o api.mojo
-```
+- **GitHub Releases** — Download [pixi-1.3.0.toml](https://github.com/MoSafi2/mojo_bindgen/releases/download/v0.5.0/pixi-1.3.0.toml)
+  and [SHA256SUMS-1.3.0](https://github.com/MoSafi2/mojo_bindgen/releases/download/v0.5.0/SHA256SUMS-1.3.0).
+  Verify the manifest digest, rename the file to `pixi.toml` and run `pixi install`.
+  The generator comes from GitHub and Pixi resolves its dependencies from the listed channels.
+- **Source** — Clone this repository and run `pixi run --locked mojo-bindgen --help`.
+  The first invocation builds the CLI. See [Contributing](CONTRIBUTING.md) for tests and packaging.
 
-- **Headers.** The default `--scope all` includes transitive headers.
-  `--scope public` starts from the primary header and each repeated `--header`.
-  If a wrapper only includes other files, list the desired headers explicitly.
-- **Names.** Repeat `--allow NAME` to select exact C names. `--block NAME`
-  takes precedence when selecting roots. Required types and constants remain
-  available even when blocked. Selecting an enumerator retains its whole enum.
-- **Parsing.** Match your C build's include paths, macros and language standard
-  (default `gnu11`). Pass additional Clang flags after `--`. Selection happens
-  after parsing, so even excluded headers must parse successfully.
-- **Output.** Bindings go to stdout unless you use `-o`. Use separate paths for
-  bindings, layout tests, diagnostics and reports. Keep the layout test beside
-  its bindings so Mojo can resolve the generated module import.
-
-### Choose how symbols resolve
-
-The default `--link direct` expects the consumer to link the C library.
-For example, compile a Mojo program that imports `api.mojo` with
-`mojo build main.mojo -Xlinker -lfoo` when the library is named `libfoo.so`.
-
-For runtime loading, supply a library name and optionally its path.
-
-```bash
-mojo-bindgen include/api.h --link dynamic --library foo \
-  --library-path /opt/foo/lib/libfoo.so -o api.mojo
-```
-
-If a symbol is missing, verify that the library exports it and check
-`--link-name`, the linker flags or the runtime path. An inline C definition
-may have no exported symbol. See the [ABI reference](docs/abi.md) for
-differences between link modes.
-
-### Check a header in CI
-
-```bash
-mojo-bindgen include/api.h -Iinclude --check --abi strict \
-  --report report.json --diagnostics json --diagnostics-output diagnostics.json
-```
-
-`--check` runs generation without writing bindings or layout tests. It does
-not compile the output or load the library. `--abi strict` fails on unsupported
-callable bindings. `-Werror` also fails on warnings. Exit codes are `0` for
-success, `1` for generation or policy failure and `2` for invalid arguments.
-
-Use `--help` for the full option list and `--help-dev` for
-[debugging the generator](docs/architecture.md). Diagnostics default to
-stderr. Automatic colors respect `NO_COLOR` and redirected output.
-
-## More examples
-
-The [SQLite](examples/sqlite/), [Cairo](examples/cairo/),
-[libpng](examples/libpng/) and [zlib](examples/zlib/) examples exercise
-generated bindings against real libraries. To run one from a checkout, use
-
-```bash
-pixi install --locked --manifest-path examples/pixi.toml
-pixi run example-zlib
-```
-
-See [Contributing](CONTRIBUTING.md) for the repository layout, build and
-release process, and the [test guide](tests/README.md) for individual suites.
-
-[MIT license](LICENSE)
+[CLI guide](docs/cli.md) · [Mojo API](docs/api.md) · [Architecture](docs/architecture.md) · [MIT license](LICENSE)
