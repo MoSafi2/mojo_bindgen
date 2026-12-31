@@ -170,7 +170,11 @@ struct CABIQueries(Movable):
     def record(mut self, id: String) raises -> CABITypeFacts:
         if id in self.records:
             return self.records[id].copy()
-        if id in self.active or id not in self.context[].record_storage:
+        if (
+            id in self.active
+            or id not in self.context[].record_storage
+            or not self.context[].target_queries.records_by_value()
+        ):
             return CABITypeFacts(False, False)
         var context = self.context.copy()
         ref storage = context[].record_storage[id]

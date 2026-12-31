@@ -51,14 +51,24 @@ struct TargetQueries(Copyable, Movable):
     def supported_c_abi(self) -> Bool:
         if not self.abi.target_triple:
             return False
-        var triple = self.abi.target_triple.value().copy()
         return (
-            triple.startswith("x86_64-")
-            and "linux" in triple
+            (self.records_by_value() or self._apple_arm64())
             and self.abi.pointer_size_bytes == 8
             and self.abi.pointer_align_bytes == 8
             and self.abi.byte_order == ByteOrder.LITTLE
         )
+
+    def records_by_value(self) -> Bool:
+        """Whether records passed or returned by value have a validated call profile."""
+        if not self.abi.target_triple:
+            return False
+        var triple = self.abi.target_triple.value().copy()
+        return triple.startswith("x86_64-") and "linux" in triple
+
+    def _apple_arm64(self) -> Bool:
+        # Validated for scalars and pointers only.
+        var triple = self.abi.target_triple.value().copy()
+        return (triple.startswith("arm64-") or triple.startswith("aarch64-")) and "apple" in triple
 
     def builtin_layout(self, name: MojoBuiltin) -> Optional[Tuple[Int, Int]]:
         var width: Int
