@@ -7,37 +7,34 @@ to select declarations and link symbols directly or load a shared library at run
 
 ## Install from Mojo Forge
 
-Use [Pixi](https://pixi.sh) 0.87 or later and a C toolchain on Linux x86-64-v3,
-Linux ARM64 (glibc 2.35+ on Linux), or Apple Silicon macOS. ARM64 supports
-scalars, pointers and compatible callbacks. Pass records by pointer on ARM64.
-See [ABI support](docs/abi.md) for details.
+In an existing Mojo workspace, add the channel once and install the package.
+This gives you the CLI, the Mojo API and `libclang_mojo`.
 
-Save this as `pixi.toml` in an empty directory. One package installs the
-CLI, importable Mojo sources and the required libclang bindings.
-
-```toml
-[workspace]
-name = "bindings"
-channels = ["https://forge.mojolang.org", "https://conda.modular.com/max", "conda-forge"]
-platforms = [
-    { name = "linux-x64", subdir = "linux-64", glibc = "2.35" },
-    { name = "linux-arm", subdir = "linux-aarch64", glibc = "2.35" },
-    "osx-arm64",
-]
-
-[dependencies]
-mojo = "==1.3.0"
-mojo-bindgen = "==0.5.0"
-```
+**Linux only** — If your workspace uses Pixi’s default Linux platform,
+declare glibc 2.35 first. Replace `linux-64` with `linux-aarch64` on ARM64.
 
 ```bash
-pixi install
-pixi run mojo-bindgen --version
+pixi workspace platform edit linux-64 --glibc 2.35
 ```
 
-Each CLI build requires its matching stable compiler. In an existing project,
-keep your compiler version explicit so Pixi cannot select an older one.
-Check the [supported compilers](.github/compilers.json) before upgrading.
+**Install on Linux or macOS**
+
+```bash
+pixi workspace channel prepend https://prefix.dev/mojo-forge
+pixi add mojo-bindgen
+```
+
+**Starting from scratch?** In an empty directory, run this first with
+[Pixi](https://pixi.sh) 0.87 or later, then use the commands above.
+
+```bash
+pixi init -c https://conda.modular.com/max -c conda-forge
+```
+
+Supported platforms are Linux x86-64-v3, Linux ARM64 and Apple Silicon macOS.
+Keep your project's Mojo constraint explicit when upgrading. Each prebuilt
+CLI matches a [supported stable compiler](.github/compilers.json), starting
+at 1.3.0. On ARM64, pass records by pointer. See [ABI support](docs/abi.md).
 
 ## Call zlib from Mojo
 

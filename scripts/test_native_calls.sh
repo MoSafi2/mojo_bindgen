@@ -20,7 +20,10 @@ else
     cc -shared impl.o -o "$library"
 fi
 "${bg[@]}" native_smoke.h --abi strict --link dynamic --library-path "$library" -o dynamic_api.mojo
+flags=(-D ASSERT=all)
+# Keep deprecations visible while exercising runtime behavior on nightly.
+if [[ $(mojo --version) != *.dev* ]]; then flags+=(--Werror); fi
 for opt in 0 3; do
-    mojo build --Werror -D ASSERT=all -O"$opt" test_calls.mojo -Xlinker "$work/impl.o" -o calls
+    mojo build "${flags[@]}" -O"$opt" test_calls.mojo -Xlinker "$work/impl.o" -o calls
     ./calls
 done
