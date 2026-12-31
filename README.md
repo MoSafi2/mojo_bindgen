@@ -7,65 +7,54 @@ to select declarations and link symbols directly or load a shared library at run
 
 ## Install from Mojo Forge
 
-In an existing Mojo workspace, add the channel once and install the package.
-This gives you the CLI, the Mojo API and `libclang_mojo`.
+In your Mojo workspace, add the Forge channel once, then install `mojo-bindgen`.
+Pixi installs the CLI, the Mojo API and `libclang_mojo` together.
 
-**Linux only** — If your workspace uses Pixi’s default Linux platform,
-declare glibc 2.35 first. Replace `linux-64` with `linux-aarch64` on ARM64.
-
-```bash
-pixi workspace platform edit linux-64 --glibc 2.35
-```
-
-**Install on Linux or macOS**
-
-```bash
+```console
 pixi workspace channel prepend https://prefix.dev/mojo-forge
 pixi add mojo-bindgen
 ```
 
-**Starting from scratch?** In an empty directory, run this first with
-[Pixi](https://pixi.sh) 0.87 or later, then use the commands above.
+For a new project, run `pixi init -c https://conda.modular.com/max -c conda-forge`
+in an empty directory first.
 
-```bash
-pixi init -c https://conda.modular.com/max -c conda-forge
+## Compute a CRC-32 checksum with zlib
+
+Install zlib and generate a Mojo binding for its `crc32` function.
+
+```console
+pixi add zlib
+pixi run mojo-bindgen .pixi/envs/default/include/zlib.h --allow crc32 --link dynamic --library z -o zlib_api.mojo
 ```
 
-Supported platforms are Linux x86-64-v3, Linux ARM64 and Apple Silicon macOS.
-Keep your project's Mojo constraint explicit when upgrading. Each prebuilt
-CLI matches a [supported stable compiler](.github/compilers.json), starting
-at 1.3.0. On ARM64, pass records by pointer. See [ABI support](docs/abi.md).
+Save this as `main.mojo`. The string literal stays alive while zlib reads its bytes.
 
-## Call zlib from Mojo
-
-Find the maximum space required to compress 1,024 bytes. Install zlib,
-generate just the `compressBound` binding and load the library dynamically.
-
-```bash
-pixi add zlib
-pixi run bash -c 'mojo-bindgen "$CONDA_PREFIX/include/zlib.h" --allow compressBound --link dynamic --library z -o z_api.mojo'
-cat > main.mojo <<'MOJO'
-from z_api import compressBound
+```mojo
+from zlib_api import crc32
 
 
 def main():
-    print(compressBound(1024))
-MOJO
-pixi run mojo build main.mojo -o bound
-pixi run ./bound
+    var data: StaticString = "123456789"
+    var buf = rebind[Pointer[UInt8, ImmUntrackedOrigin]](data.unsafe_ptr())
+    var checksum = crc32(0, buf, UInt32(data.byte_length()))
+    print(checksum)
 ```
 
-With standard zlib this prints `1037`. For a file round trip see the
-[zlib example](examples/zlib/). Other examples cover [SQLite](examples/sqlite/),
-[Cairo](examples/cairo/) and [libpng](examples/libpng/).
+```console
+pixi run mojo build main.mojo -o checksum
+pixi run ./checksum
+```
+
+The standard CRC-32 test input `123456789` gives `3421780262` (`0xCBF43926`).
+For a file round trip see the [zlib example](examples/zlib/). Other examples
+cover [SQLite](examples/sqlite/), [Cairo](examples/cairo/) and [libpng](examples/libpng/).
 
 ## Other installation routes
 
-- **GitHub Releases** — Download [pixi-1.3.0.toml](https://github.com/MoSafi2/mojo_bindgen/releases/download/v0.5.0/pixi-1.3.0.toml)
-  and [SHA256SUMS-1.3.0](https://github.com/MoSafi2/mojo_bindgen/releases/download/v0.5.0/SHA256SUMS-1.3.0).
-  Verify the manifest digest, rename the file to `pixi.toml` and run `pixi install`.
-  The generator comes from GitHub and Pixi resolves its dependencies from the listed channels.
+- **GitHub Releases** — Download the Pixi manifest and matching checksums from
+  [GitHub Releases](https://github.com/MoSafi2/mojo_bindgen/releases). Verify the
+  manifest, save it as `pixi.toml` in an empty directory and run `pixi install`.
 - **Source** — Clone this repository and run `pixi run --locked mojo-bindgen --help`.
   The first invocation builds the CLI. See [Contributing](CONTRIBUTING.md) for tests and packaging.
 
-[CLI guide](docs/cli.md) · [Mojo API](docs/api.md) · [Architecture](docs/architecture.md) · [MIT license](LICENSE)
+[CLI guide](docs/cli.md) · [ABI support](docs/abi.md) · [Mojo API](docs/api.md) · [Architecture](docs/architecture.md) · [MIT license](LICENSE)
