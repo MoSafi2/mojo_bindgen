@@ -1,0 +1,50 @@
+name: Compiler compatibility
+on:
+  schedule:
+    - cron: '21 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: compiler-discovery
+jobs:
+  discover:
+    runs-on: ubuntu-24.04
+    outputs:
+      versions: ${{ steps.scan.outputs.versions }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: scan
+        run: |
+          versions=$(python3 scripts/compiler.py discover)
+          echo "versions=$versions" >> "$GITHUB_OUTPUT"
+  stable:
+    needs: discover
+    if: needs.discover.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        version: ${{ fromJSON(needs.discover.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    uses: ./.github/workflows/qualify.yml
+    with:
+      version: ${{ matrix.version }}
+  nightly:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm, macos-15]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          run-install: false
+      - run: |
+          python3 scripts/compiler.py configure nightly
+          pixi lock
+          pixi run --locked build
+          pixi run --locked bash scripts/test_native_calls.sh

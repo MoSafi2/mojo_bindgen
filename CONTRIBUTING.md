@@ -23,8 +23,8 @@ pixi run --locked bash scripts/test_native_calls.sh
 ```
 
 The native call tests exercise C callbacks through direct and dynamic linking
-at O0 and O3 and check Apple ARM64 by-value restrictions on both hosts.
-The full fixture runner and release packaging remain Linux-specific.
+at O0 and O3 and check ARM64 by-value restrictions on all three hosts.
+The full frozen fixture suite targets Linux x86-64.
 
 Use `pixi run format` to format Mojo. For selected tests and debugging, see
 [the test guide](tests/README.md). Run examples with `pixi run example-zlib`,
@@ -65,9 +65,24 @@ CLI and compiles a consumer against the public module.
 
 Keep the versions in `pixi.toml`, `src/mojo_bindgen/_version.mojo` and
 `packaging/conda/recipe.yaml` aligned. Update the lockfile after dependency
-changes. A matching `vX.Y.Z` tag triggers CI and publishes the tested Linux
-Conda package, Pixi manifest and SHA256SUMS to GitHub Releases. The release
-job uses the artifact built by CI from the tag.
+changes. Open a same-repository `release/vX.Y.Z` PR into main. Merging authorizes
+final checks, tagging, publication to Forge and GitHub, and fresh installs on
+all three platforms. Rerun a failed release workflow to resume. Never replace
+an existing asset with different bytes.
+
+Daily checks look for stable Mojo releases across all three platforms.
+A `release/mojo-X.Y.Z` PR adds a version to `.github/compilers.json`.
+Review the native checks, especially the dependency consumer, before merging.
+If source changes are needed, bump the package version as well. A compatible
+new compiler can add builds to an unchanged release. Keep the 1.3.0 lock
+for development. Nightly failures are advisory.
+
+Apply the `snooze` label to pause reminders, or close the proposal to skip
+that compiler. Reminders start after three days and repeat weekly.
+Run `python3 scripts/test_solver.py` to check Pixi selection with synthetic
+compiler records. After a single native package build, `python3 scripts/compare_cli.py`
+compares three fresh environments per installation method using Pixi's shared
+cache. Archive bytes measure dependency size, independent of cache hits.
 
 ## Continuous integration
 

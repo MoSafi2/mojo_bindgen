@@ -1,4 +1,4 @@
-"""Exercise both link modes against C and check Apple ARM64 call restrictions."""
+"""Exercise both link modes against C and check ARM64 call restrictions."""
 from std.ffi import c_int
 from std.testing import TestSuite, assert_equal, assert_true, assert_false
 import direct_api
@@ -21,8 +21,16 @@ def test_dynamic_callback() raises:
 
 
 def test_apple_by_value_stubs() raises:
+    _check_stubs("apple.mojo")
+
+
+def test_linux_arm64_by_value_stubs() raises:
+    _check_stubs("arm_linux.mojo")
+
+
+def _check_stubs(path: String) raises:
     var source: String
-    with open("apple.mojo", "r") as file:
+    with open(path, "r") as file:
         source = file.read()
     assert_true("def accept_pointer(" in source)
     for name in [

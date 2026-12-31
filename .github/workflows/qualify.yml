@@ -1,0 +1,52 @@
+name: Test stable compiler
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm, macos-15]
+    runs-on: ${{ matrix.runner }}
+    env:
+      MOJO_VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          run-install: false
+      - name: Test release sources with the published dependency
+        run: |
+          version=$(awk -F'"' '/^version =/ {print $2; exit}' pixi.toml)
+          git restore --source="v$version" -- src packaging
+          python3 scripts/compiler.py configure "$MOJO_VERSION"
+          pixi lock
+          pixi run --locked test-light
+          pixi run --locked bash scripts/test_native_calls.sh
+          pixi run --locked -e package package-build
+          bash scripts/test_package.sh
+  proposal:
+    needs: native
+    if: always() && !cancelled()
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - run: python3 scripts/propose.py "$MOJO_VERSION" generator
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MOJO_VERSION: ${{ inputs.version }}
+          RESULT: ${{ needs.native.result }}

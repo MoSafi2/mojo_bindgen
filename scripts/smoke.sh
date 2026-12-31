@@ -42,7 +42,7 @@ expect_usage_error --report ./same -o same
 [[ ! -e same ]]
 [[ $("$bg" --version) == "mojo-bindgen $(awk -F'"' '/^version =/ {print $2}' "$root/pixi.toml")" ]]
 imports=$("$bg" --print-mojo-path)
-test -s "$imports/mojo_bindgen.mojoc"
+test -s "$imports/mojo_bindgen/__init__.mojo"
 "$bg" native_smoke.h --dump-cir cir.json --dump-mojo-ir ir.json --layout-tests layout.mojo >out.mojo
 jq -e . cir.json ir.json >/dev/null
 grep -q native_accept out.mojo
@@ -135,7 +135,7 @@ for opt in 0 3; do
     mojo build --Werror -O"$opt" check.mojo -Xlinker "$PWD/promotion.o" -o check
     ./check
 done
-if [[ $(uname) == Linux ]]; then
+if [[ $(uname) == Linux && $(uname -m) == x86_64 ]]; then
     bash "$root/scripts/check_aggregates.sh" "$bg"
 fi
 cat >foreign.h <<'HEADER'

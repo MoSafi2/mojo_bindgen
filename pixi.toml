@@ -1,8 +1,8 @@
 [workspace]
 name = "mojo-bindgen"
-version = "0.4.0"
-channels = ["https://conda.modular.com/max/", "conda-forge"]
-platforms = [{ name = "linux-glibc235", subdir = "linux-64", glibc = "2.35" }, "osx-arm64"]
+version = "0.5.0"
+channels = ["https://forge.mojolang.org", "https://conda.modular.com/max/", "conda-forge"]
+platforms = [{ name = "linux-glibc235", subdir = "linux-64", glibc = "2.35" }, { name = "arm-glibc235", subdir = "linux-aarch64", glibc = "2.35" }, "osx-arm64"]
 requires-pixi = ">=0.87.0"
 
 [dependencies]
@@ -10,12 +10,10 @@ mojo = "==1.3.0"
 clang = "18.*"
 jq = ">=1.7,<2"
 
-[target.linux-64.dependencies]
-libclang_mojo = { url = "https://github.com/MoSafi2/mojo_libclang/releases/download/v0.3.0/libclang_mojo-0.3.0-mojo1_3_0_linux_64_1.conda", sha256 = "efe4098d7f14d44eec76747541d7b70668a644db787aeef6e1f5215102705577" }
-patchelf = ">=0.17,<1"
+libclang_mojo = "==0.3.1"
 
-[target.osx-arm64.dependencies]
-libclang_mojo = { url = "https://github.com/MoSafi2/mojo_libclang/releases/download/v0.3.0/libclang_mojo-0.3.0-mojo1_3_0_osx_arm64_1.conda", sha256 = "613e1fd905214bb65c72d13e7c8120e1b3a0c6f0cd377f7e91190dd0c0f374bd" }
+[target.linux.dependencies]
+patchelf = ">=0.17,<1"
 
 [tasks]
 build = "bash scripts/native_build.sh"
