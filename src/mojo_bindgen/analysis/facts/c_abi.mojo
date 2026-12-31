@@ -58,6 +58,8 @@ struct CABIQueries(Movable):
                     return CABITypeFacts(False, False)
                 return self.record(v.decl_id)
             case .complex_type(v):
+                if not self.context[].target_queries.supports_aggregate_calls():
+                    return CABITypeFacts(False, False)
                 return CABITypeFacts(
                     (
                         self.context[].target_queries.float_format(v.element.float_kind)
@@ -69,6 +71,8 @@ struct CABIQueries(Movable):
                     False,
                 )
             case .vector_type(v):
+                if not self.context[].target_queries.supports_aggregate_calls():
+                    return CABITypeFacts(False, False)
                 var eligible = False
                 if case .float_type(f) = peel_layout_wrappers(v.element[]):
                     eligible = (
@@ -113,6 +117,8 @@ struct CABIQueries(Movable):
         )
 
     def scalar_union(self, t: CType) raises -> Bool:
+        if not self.context[].target_queries.supports_aggregate_calls():
+            return False
         # Only the tested integer-class UnsafeUnion[c_int, c_float] layout.
         var core = peel_layout_wrappers(t)
         if case .struct_ref(v) = core:
@@ -173,7 +179,7 @@ struct CABIQueries(Movable):
         if (
             id in self.active
             or id not in self.context[].record_storage
-            or not self.context[].target_queries.records_by_value()
+            or not self.context[].target_queries.supports_aggregate_calls()
         ):
             return CABITypeFacts(False, False)
         var context = self.context.copy()

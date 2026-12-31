@@ -1,6 +1,6 @@
 # Contributing
 
-Use Linux x86-64-v3 with Pixi 0.87.0 or newer, Bash, GCC, Clang, binutils
+For the full suite, use Linux x86-64-v3 with Pixi 0.87.0 or newer, Bash, GCC, Clang, binutils
 and the standard GNU command-line tools. CI runs the header-sensitive checks
 on Ubuntu 26.04.
 Differences in system C headers can change the parsed declarations.
@@ -12,6 +12,19 @@ pixi run format-check
 pixi run test-light
 pixi run test
 ```
+
+On Apple Silicon macOS, install the Xcode command line tools and Pixi 0.87.0
+or newer. The macOS CI job runs these checks from the repository root.
+
+```bash
+pixi install --locked
+pixi run --locked test-light
+pixi run --locked bash scripts/test_native_calls.sh
+```
+
+The native call tests exercise C callbacks through direct and dynamic linking
+at O0 and O3 and check Apple ARM64 by-value restrictions on both hosts.
+The full fixture runner and release packaging remain Linux-specific.
 
 Use `pixi run format` to format Mojo. For selected tests and debugging, see
 [the test guide](tests/README.md). Run examples with `pixi run example-zlib`,

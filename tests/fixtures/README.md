@@ -5,6 +5,11 @@ suite, function and input under `acceptance/`. Cases include independent C
 runtime checks and frozen results from the earlier Python implementation.
 The current [test runner](../README.md) uses Mojo, Bash and jq.
 
+In `test_type_vectors/2e950a668626.json.gz`, 50 Apple ARM64 callback
+expectations use the frozen Linux x86-64 results for the same input types.
+These cover 40 typed or nested mappings and 10 rejected calling conventions.
+The original Python implementation treated all Apple callbacks as opaque.
+
 From the repository root, inspect a compressed case with
 
 ```bash

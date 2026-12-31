@@ -5,9 +5,14 @@ Can it preserve the bytes and alignment in memory? Can it pass the value
 through a C call? A record with the correct size can still be unsafe to pass
 by value.
 
-The validated call profile is little-endian Linux x86-64 with eight-byte
-pointers. `--target` controls Clang parsing. It does not enable calling
-conventions for additional platforms.
+The generator supports two little-endian call profiles with eight-byte pointers.
+Linux x86-64 supports the by-value cases described below. Apple ARM64 supports
+integer, floating-point, enum, pointer and compatible callback signatures.
+On Apple ARM64, pass records by pointer. Functions that pass or return structs,
+unions, vectors or complex values by value become stubs.
+
+`--target` selects the Clang target and the corresponding call profile.
+CI exercises Apple ARM64 on macOS. Other Apple operating systems are untested.
 
 ## Reading generated bindings
 

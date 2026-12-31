@@ -5,7 +5,10 @@ work=$(mktemp -d "$root/build/smoke.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
 cp packaging/conda/{test_import.mojo,native_smoke.h} "$work/"
 export TMPDIR="$work" LD_LIBRARY_PATH="$CONDA_PREFIX/lib"
-export MOJO_BINDGEN_CLANG_LIBRARY_PATH="$CONDA_PREFIX/lib/libclang.so"
+suffix=so
+if [[ $(uname) == Darwin ]]; then suffix=dylib; fi
+export MOJO_BINDGEN_CLANG_LIBRARY_PATH="$CONDA_PREFIX/lib/libclang.$suffix"
+export MOJO_BINDGEN_CLANG_RESOURCE_DIR="$CONDA_PREFIX/lib/clang/18"
 bg=$root/build/prefix/bin/mojo-bindgen
 cd "$work"
 "$bg" --help >help
@@ -132,7 +135,9 @@ for opt in 0 3; do
     mojo build --Werror -O"$opt" check.mojo -Xlinker "$PWD/promotion.o" -o check
     ./check
 done
-bash "$root/scripts/check_aggregates.sh" "$bg"
+if [[ $(uname) == Linux ]]; then
+    bash "$root/scripts/check_aggregates.sh" "$bg"
+fi
 cat >foreign.h <<'HEADER'
 typedef struct Details { int value; } Details;
 typedef Details *Handle;

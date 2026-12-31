@@ -51,6 +51,19 @@ jobs:
           locked: true
       - run: pixi run --locked format-check
       - run: pixi run --locked test-light
+      - run: pixi run --locked bash scripts/test_native_calls.sh
+
+  macos-arm64:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: prefix-dev/setup-pixi@v0.9.4
+        with:
+          pixi-version: v0.87.0
+          environments: default
+          locked: true
+      - run: pixi run --locked test-light
+      - run: pixi run --locked bash scripts/test_native_calls.sh
 
   distribution:
     runs-on: ubuntu-22.04

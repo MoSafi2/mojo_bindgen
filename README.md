@@ -29,6 +29,8 @@ The Python API and pip package have been retired. See the
 
 ## Try it from source
 
+Build from source on Linux x86-64-v3 or Apple Silicon macOS. On macOS, install
+the Xcode command line tools. The [ABI guide](docs/abi.md) covers call restrictions.
 The lockfile pins Mojo 1.3.0, Clang 18 and
 [libclang_mojo 0.3.0](https://github.com/MoSafi2/mojo_libclang/releases/tag/v0.3.0).
 
