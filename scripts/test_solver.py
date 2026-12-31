@@ -56,7 +56,10 @@ if __name__ == "__main__":
         old = ["1.3.0"]
         both = old + ["1.4.0"]
         solve(root, old, "==1.3.0")
+        previous = (root / "pixi.lock").read_bytes()
         solve(root, old, "==1.4.0", False)
+        assert (root / "pixi.lock").read_bytes() == previous
+        solve(root, old, ">=1.4.0", False)
         solve(root, old, ">=1.3.0")
         solve(root, both, "==1.3.0")
         solve(root, both, "==1.4.0")

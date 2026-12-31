@@ -9,9 +9,9 @@ import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGE = next((ROOT / "dist/release").glob("mojo-bindgen-*.conda"))
 CHANNEL = os.environ.get("BINDGEN_CHANNEL", "https://forge.mojolang.org")
 VERSION = os.environ.get("MOJO_VERSION", "1.3.0")
+PACKAGE, = (ROOT / "dist/release").glob(f"mojo-bindgen-*-mojo{VERSION.replace('.', '_')}_*.conda")
 PLATFORM = {"Linux-x86_64": "linux-64", "Linux-aarch64": "linux-aarch64",
             "Darwin-arm64": "osx-arm64"}[os.uname().sysname + "-" + os.uname().machine]
 
@@ -39,13 +39,16 @@ def trial(directory, mode):
     app = directory / "app"
     project = install(app, 'libsqlite = "*"\nzlib = "*"\n' + deps[mode])
     sdk = install(directory / "cli", binary) if mode == "isolated" else project
-    installed = time.monotonic()
+    elapsed = time.monotonic() - start
     paths = [project] if project == sdk else [project, sdk]
     records = [json.loads(p.read_text()) for prefix in paths for p in (prefix / "conda-meta").glob("*.json")]
     sizes = {r["url"]: r.get("size", 0) for r in records}
-    print(mode, "install_s", installed - start, "unique_archive_bytes", sum(sizes.values()),
+    if mode != "source":
+        sizes[str(PACKAGE)] = PACKAGE.stat().st_size
+    print(mode, "install_s", elapsed, "unique_archive_bytes", sum(sizes.values()),
           "disk_KiB", subprocess.check_output(["du", "-sk", directory], text=True).split()[0], flush=True)
     executable = sdk / "bin/mojo-bindgen"
+    installed = time.monotonic()
     if mode == "source":
         executable = directory / "cached"
         subprocess.run(["pixi", "run", "--locked", "mojo", "build", "-O3", "-I", ROOT / "src",
@@ -64,15 +67,16 @@ def trial(directory, mode):
     shutil.copy(ROOT / "packaging/conda/test_libraries.mojo", app)
     for command in [["mojo", "build", "test_libraries.mojo", "-o", "verify"], ["./verify"]]:
         subprocess.run(["pixi", "run", "--locked", *command], cwd=app, check=True)
-    return times[0], times[1:], time.monotonic() - installed
+    return elapsed, times[0], times[1:], time.monotonic() - installed
 
 
 if __name__ == "__main__":
     for candidate in ("combined", "isolated", "source"):
-        results = {"first": [], "warm": [], "compile_and_run": []}
+        results = {"install": [], "first": [], "warm": [], "compile_and_run": []}
         for _ in range(3):
             with tempfile.TemporaryDirectory() as work:
-                first, warm, compiled = trial(Path(work), candidate)
+                elapsed, first, warm, compiled = trial(Path(work), candidate)
+                results["install"].append(elapsed)
                 results["first"].append(first)
                 results["warm"].extend(warm)
                 results["compile_and_run"].append(compiled)

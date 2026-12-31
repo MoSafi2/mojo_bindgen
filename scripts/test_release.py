@@ -1,7 +1,7 @@
 """Offline release workflow tests. All remote operations are mocked."""
 import json
 import os
-import shutil
+import subprocess
 import tempfile
 import unittest
 from contextlib import chdir
@@ -89,11 +89,14 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual(len(uploads), 4)
             self.assertNotIn(name, uploads)
             uploads.clear()
-            real = shutil.which("sha256sum")
-            self.assertTrue(real)
-            with patch("release.subprocess.run", wraps=release.subprocess.run) as process:
-                check = process._mock_wraps
-                process.side_effect = lambda cmd, **kwargs: check(cmd, **kwargs) if cmd[0] == "sha256sum" else type("Result", (), {"returncode": 0})()
+            check = subprocess.run
+
+            def local(cmd, **kwargs):
+                if cmd[0] == "sha256sum":
+                    return check(cmd, **kwargs)
+                return subprocess.CompletedProcess(cmd, 0)
+
+            with patch("release.subprocess.run", local):
                 release.publish()
             self.assertEqual(uploads, [])
 

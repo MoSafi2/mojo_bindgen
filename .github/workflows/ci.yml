@@ -6,6 +6,11 @@ on:
   pull_request:
     branches: [main, master]
   workflow_dispatch:
+    inputs:
+      benchmark:
+        description: Compare CLI distribution methods on native runners
+        type: boolean
+        default: false
   workflow_call:
 
 concurrency:
@@ -35,6 +40,7 @@ jobs:
           echo "versions=$(jq -c . .github/compilers.json)" >> "$GITHUB_OUTPUT"
 
   native:
+    if: inputs.benchmark != true
     needs: matrix
     runs-on: ubuntu-26.04
     strategy:
@@ -94,6 +100,8 @@ jobs:
       - run: pixi run --locked bash scripts/test_native_calls.sh
       - run: pixi run --locked -e package package-build
       - run: bash scripts/test_package.sh
+      - if: inputs.benchmark
+        run: python3 scripts/compare_cli.py
       - uses: actions/upload-artifact@v4
         with:
           name: package-${{ matrix.platform }}-${{ matrix.version }}
